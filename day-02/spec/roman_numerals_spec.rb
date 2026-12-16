@@ -92,5 +92,17 @@ describe RomanNumerals do
     it "converts 1000 to M" do
       expect(RomanNumerals.convert(1000)).to eq("M")
     end
+
+    it "converts 1994 to MCMXCIV" do
+      expect(RomanNumerals.convert(1994)).to eq("MCMXCIV")
+    end
+
+    it "converts 2024 to MMXXIV" do
+      expect(RomanNumerals.convert(2024)).to eq("MMXXIV")
+    end
+
+    it "converts 3999 to MMMCMXCIX" do
+      expect(RomanNumerals.convert(3999)).to eq("MMMCMXCIX")
+    end
   end 
 end
