@@ -12,5 +12,9 @@ describe RomanNumerals do
     it "converts 3 to III" do
       expect(RomanNumerals.convert(3)).to eq("III")
     end
+
+    it "converts 4 to IV" do
+      expect(RomanNumerals.convert(4)).to eq("IV")
+    end
   end 
 end
