@@ -31,6 +31,10 @@ describe RomanNumerals do
 
     it "converts 10 to X" do
       expect(RomanNumerals.convert(10)).to eq("X")
-    end 
+    end
+
+    it "converts 15 to XV" do
+      expect(RomanNumerals.convert(15)).to eq("XV")
+    end
   end 
 end
