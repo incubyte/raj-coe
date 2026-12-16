@@ -108,5 +108,13 @@ describe RomanNumerals do
     it "raises an error when converting 0" do
       expect { RomanNumerals.convert(0) }.to raise_error(ArgumentError)
     end
+
+    it "raises an error when converting a negative number" do
+      expect { RomanNumerals.convert(-1) }.to raise_error(ArgumentError)
+    end
+
+    it "raises an error when converting a number greater than 3999" do
+      expect { RomanNumerals.convert(4000) }.to raise_error(ArgumentError)
+    end
   end 
 end
