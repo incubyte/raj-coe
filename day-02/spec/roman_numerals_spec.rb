@@ -128,5 +128,21 @@ describe RomanNumerals do
     it "raises an error when converting 5000" do
       expect { RomanNumerals.convert(5000) }.to raise_error(ArgumentError)
     end
+
+    it "raises an error when converting nil" do
+      expect { RomanNumerals.convert(nil) }.to raise_error(ArgumentError)
+    end
+
+    it "raises an error when converting a boolean" do
+      expect { RomanNumerals.convert(true) }.to raise_error(ArgumentError)
+    end
+
+    it "raises an error when converting an empty array" do
+      expect { RomanNumerals.convert([]) }.to raise_error(ArgumentError)
+    end
+
+    it "raises an error when converting a hash" do
+      expect { RomanNumerals.convert({}) }.to raise_error(ArgumentError)
+    end
   end 
 end
