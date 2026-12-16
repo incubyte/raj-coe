@@ -9,19 +9,21 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 | Day | Topic | Folder | Status |
 | --- | --- | --- | --- |
 | 1 | [Incubyte culture, feedback and AI setup](#day-1-incubyte-culture-feedback-and-ai-setup) | [day-01](day-01/) | In progress |
-| 2–10 | Added as the program moves forward | – | Pending |
+| 2 | [Test-Driven Development with Ruby and RSpec](#day-2-test-driven-development-with-ruby-and-rspec) | [day-02](day-02/) | Completed |
+| 3–10 | Added as the program moves forward | – | Pending |
 
 ## Repository structure
 
 ```text
 raj-coe/
 ├── README.md    # Overview, progress and links
-└── day-01/      # Work for Day 1
+├── day-01/      # Work for Day 1
+└── day-02/      # Work for Day 2
 ```
 
 ## Day 1: Incubyte Culture, Feedback and AI Setup
 
-**Goals**
+### Goals
 
 - Understand Incubyte's values and how its independent pods work
 - Learn how to give and receive feedback
@@ -29,4 +31,17 @@ raj-coe/
 - Understand why high internal quality makes delivery faster and cheaper
 - Learn the four DORA metrics and what each says about delivery health
 - Set up Claude Code with the BEE and Learn plugins
+
+## Day 2: Test-Driven Development with Ruby and RSpec
+
+### Goals
+
+- Understand Test-Driven Development (TDD) and the Red-Green-Refactor cycle
+- Learn the ZOMBIES approach to identifying test cases
+- Set up and write tests using RSpec
+- Practise TDD through the Roman Numerals Kata
+- Implement Roman numeral conversion using small, incremental steps
+- Handle invalid inputs using exception testing
+- Refactor code while keeping all tests green
+- Follow consistent Git commit practices throughout the TDD cycle
 
