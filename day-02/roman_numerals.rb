@@ -1,7 +1,9 @@
 class RomanNumerals
   def self.convert(number)
     # Convert the largest possible Roman numeral first, then convert the remainder
-    if number == 90
+    if number == 100
+      return "C"
+    elsif number == 90
       return "XC"  
     elsif number == 50
       return "L"

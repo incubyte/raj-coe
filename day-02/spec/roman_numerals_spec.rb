@@ -52,5 +52,9 @@ describe RomanNumerals do
     it "converts 90 to XC" do
       expect(RomanNumerals.convert(90)).to eq("XC")
     end
+
+    it "converts 100 to C" do
+      expect(RomanNumerals.convert(100)).to eq("C")
+    end
   end 
 end
