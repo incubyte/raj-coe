@@ -13,7 +13,7 @@ class RomanNumerals
     5 => "V",
     4 => "IV",
     1 => "I"
-  }
+  }.freeze
 
   def self.convert(number)
     raise ArgumentError, "Input must be an integer" unless number.is_a?(Integer)
@@ -21,9 +21,10 @@ class RomanNumerals
     # Convert the largest possible Roman numeral first, then convert the remainder
     ROMAN_NUMERALS.each do |value, symbol|
       if number >= value
-        return symbol + convert(number - value) if number > value
+        remainder = number - value
+        return symbol if remainder == 0
 
-        return symbol
+        return symbol + convert(remainder)
       end
     end
 
