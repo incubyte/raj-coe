@@ -56,5 +56,25 @@ describe RomanNumerals do
     it "converts 100 to C" do
       expect(RomanNumerals.convert(100)).to eq("C")
     end
+
+    it "converts 101 to CI" do
+      expect(RomanNumerals.convert(101)).to eq("CI")
+    end
+
+    it "converts 99 to XCIX" do
+      expect(RomanNumerals.convert(99)).to eq("XCIX")
+    end
+
+    it "converts 150 to CL" do
+      expect(RomanNumerals.convert(150)).to eq("CL")
+    end
+
+    it "converts 250 to CCL" do
+      expect(RomanNumerals.convert(250)).to eq("CCL")
+    end
+
+    it "converts 399 to CCCXCIX" do
+      expect(RomanNumerals.convert(399)).to eq("CCCXCIX")
+    end
   end 
 end
