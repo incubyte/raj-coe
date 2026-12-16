@@ -76,5 +76,9 @@ describe RomanNumerals do
     it "converts 399 to CCCXCIX" do
       expect(RomanNumerals.convert(399)).to eq("CCCXCIX")
     end
+
+    it "converts 400 to CD" do
+      expect(RomanNumerals.convert(400)).to eq("CD")
+    end
   end 
 end
