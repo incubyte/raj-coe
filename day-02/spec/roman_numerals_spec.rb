@@ -116,5 +116,13 @@ describe RomanNumerals do
     it "raises an error when converting a number greater than 3999" do
       expect { RomanNumerals.convert(4000) }.to raise_error(ArgumentError)
     end
+
+    it "raises an error when converting a string" do
+      expect { RomanNumerals.convert("10") }.to raise_error(ArgumentError)
+    end
+
+    it "raises an error when converting a decimal number" do
+      expect { RomanNumerals.convert(10.5) }.to raise_error(ArgumentError)
+    end
   end 
 end

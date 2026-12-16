@@ -16,6 +16,7 @@ class RomanNumerals
   }
 
   def self.convert(number)
+    raise ArgumentError, "Input must be an integer" unless number.is_a?(Integer)
     raise ArgumentError, "Number must be between 1 and 3999" unless (1..3999).include?(number)
     # Convert the largest possible Roman numeral first, then convert the remainder
     ROMAN_NUMERALS.each do |value, symbol|
