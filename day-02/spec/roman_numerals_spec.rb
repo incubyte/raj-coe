@@ -124,5 +124,9 @@ describe RomanNumerals do
     it "raises an error when converting a decimal number" do
       expect { RomanNumerals.convert(10.5) }.to raise_error(ArgumentError)
     end
+
+    it "raises an error when converting 5000" do
+      expect { RomanNumerals.convert(5000) }.to raise_error(ArgumentError)
+    end
   end 
 end
