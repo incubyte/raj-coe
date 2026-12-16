@@ -26,8 +26,6 @@ class RomanNumerals
         return symbol + convert(remainder)
       end
     end
-
-    ""
   end
 
   def self.validate_input(number)

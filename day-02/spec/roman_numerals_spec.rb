@@ -144,5 +144,9 @@ describe RomanNumerals do
     it "raises an error when converting a hash" do
       expect { RomanNumerals.convert({}) }.to raise_error(ArgumentError)
     end
+
+    it "raises an error when passing nothing" do
+      expect { RomanNumerals.convert() }.to raise_error(ArgumentError)
+    end
   end 
 end
