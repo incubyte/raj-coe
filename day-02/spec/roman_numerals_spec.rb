@@ -44,5 +44,9 @@ describe RomanNumerals do
     it "converts 40 to XL" do
       expect(RomanNumerals.convert(40)).to eq("XL")
     end
+
+    it "converts 50 to L" do
+      expect(RomanNumerals.convert(50)).to eq("L")
+    end
   end 
 end
