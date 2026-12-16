@@ -1,12 +1,16 @@
 class RomanNumerals
   def self.convert(number)
-    return "IV" if number == 4
-    return "V" if number == 5
-    return "VI" if number == 6
-    return "IX" if number == 9
-    return "X" if number == 10
-    return "XV" if number == 15
-    return "XX" if number == 20
-    "I" * number
+    # Convert the largest possible Roman numeral first, then convert the remainder
+    if number >= 10
+      return "X" + convert(number - 10)
+    elsif number == 9
+      return "IX"
+    elsif number >= 5
+      return "V" + convert(number - 5)
+    elsif number == 4
+      return "IV"
+    else
+      return "I" * number
+    end
   end
 end
