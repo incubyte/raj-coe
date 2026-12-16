@@ -4,6 +4,7 @@ class RomanNumerals
     return "V" if number == 5
     return "VI" if number == 6
     return "IX" if number == 9
+    return "X" if number == 10
     "I" * number
   end
 end
