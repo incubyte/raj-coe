@@ -4,5 +4,9 @@ describe RomanNumerals do
     it "converts 1 to I" do
       expect(RomanNumerals.convert(1)).to eq("I")
     end
-  end
+
+    it "converts 2 to II" do
+      expect(RomanNumerals.convert(2)).to eq("II")
+    end
+  end 
 end
