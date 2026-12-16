@@ -1,5 +1,6 @@
 class RomanNumerals
   ROMAN_NUMERALS = {
+    900 => "CM",
     500 => "D",
     400 => "CD",
     100 => "C",

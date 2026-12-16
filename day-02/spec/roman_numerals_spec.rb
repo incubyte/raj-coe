@@ -84,5 +84,9 @@ describe RomanNumerals do
     it "converts 500 to D" do
       expect(RomanNumerals.convert(500)).to eq("D")
     end
+
+    it "converts 900 to CM" do
+      expect(RomanNumerals.convert(900)).to eq("CM")
+    end
   end 
 end
