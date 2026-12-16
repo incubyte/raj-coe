@@ -104,5 +104,9 @@ describe RomanNumerals do
     it "converts 3999 to MMMCMXCIX" do
       expect(RomanNumerals.convert(3999)).to eq("MMMCMXCIX")
     end
+
+    it "raises an error when converting 0" do
+      expect { RomanNumerals.convert(0) }.to raise_error(ArgumentError)
+    end
   end 
 end

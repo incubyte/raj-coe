@@ -16,6 +16,7 @@ class RomanNumerals
   }
 
   def self.convert(number)
+    raise ArgumentError, "Number must be positive" if number <= 0
     # Convert the largest possible Roman numeral first, then convert the remainder
     ROMAN_NUMERALS.each do |value, symbol|
       if number >= value
