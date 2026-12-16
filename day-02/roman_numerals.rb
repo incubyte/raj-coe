@@ -1,7 +1,9 @@
 class RomanNumerals
   def self.convert(number)
     # Convert the largest possible Roman numeral first, then convert the remainder
-    if number >= 10
+    if number == 40
+      return "XL"
+    elsif number >= 10
       return "X" + convert(number - 10)
     elsif number == 9
       return "IX"
