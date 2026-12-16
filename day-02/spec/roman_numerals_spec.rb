@@ -1,0 +1,8 @@
+require_relative "../roman_numerals"
+describe RomanNumerals do
+  describe ".convert" do
+    it "converts 1 to I" do
+      expect(RomanNumerals.convert(1)).to eq("I")
+    end
+  end
+end
