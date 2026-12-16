@@ -24,5 +24,9 @@ describe RomanNumerals do
     it "converts 6 to VI" do
       expect(RomanNumerals.convert(6)).to eq("VI")
     end
+
+    it "converts 9 to IX" do
+      expect(RomanNumerals.convert(9)).to eq("IX")
+    end
   end 
 end
