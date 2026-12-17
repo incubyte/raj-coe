@@ -2,6 +2,6 @@
 
 class FlattenArray
   def self.flatten(array)
-    []
+    array
   end
 end

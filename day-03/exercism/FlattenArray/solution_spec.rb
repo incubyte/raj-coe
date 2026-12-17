@@ -6,4 +6,8 @@ RSpec.describe FlattenArray do
   it "returns an empty array when given an empty array" do
     expect(described_class.flatten([])).to eq([])
   end
+
+  it "returns the elements of a simple array" do
+    expect(described_class.flatten([1, 2, 3])).to eq([1, 2, 3])
+  end
 end
