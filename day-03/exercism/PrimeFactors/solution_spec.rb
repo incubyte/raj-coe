@@ -10,4 +10,8 @@ RSpec.describe PrimeFactors do
   it "returns the number itself when it is prime" do
     expect(described_class.for(2)).to eq([2])
   end
+
+  it "returns repeated prime factors for 4" do
+    expect(described_class.for(4)).to eq([2, 2])
+  end
 end
