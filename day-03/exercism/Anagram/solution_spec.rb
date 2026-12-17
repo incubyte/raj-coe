@@ -10,4 +10,8 @@ RSpec.describe Anagram do
   it 'does not match the target word itself' do
     expect(described_class.new('listen').match(['listen'])).to eq([])
   end
+
+  it 'matches words regardless of case' do
+    expect(described_class.new('Listen').match(%w[inlets LISTEN])).to eq(['inlets'])
+  end
 end

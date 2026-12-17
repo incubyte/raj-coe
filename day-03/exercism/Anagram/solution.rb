@@ -2,13 +2,15 @@
 
 class Anagram
   def initialize(word)
-    @word = word
+    @word = word.downcase
   end
 
   def match(candidates)
     candidates.select do |candidate|
-      candidate != @word &&
-        candidate.chars.sort == @word.chars.sort
+      candidate_word = candidate.downcase
+
+      candidate_word != @word &&
+        candidate_word.chars.sort == @word.chars.sort
     end
   end
 end
