@@ -10,4 +10,8 @@ RSpec.describe FlattenArray do
   it "returns the elements of a simple array" do
     expect(described_class.flatten([1, 2, 3])).to eq([1, 2, 3])
   end
+
+  it "flattens a nested array" do
+    expect(described_class.flatten([1, [2, 3]])).to eq([1, 2, 3])
+  end
 end

@@ -2,6 +2,8 @@
 
 class FlattenArray
   def self.flatten(array)
-    array
+    array.flat_map do |element|
+      element.is_a?(Array) ? element : [element]
+    end
   end
 end
