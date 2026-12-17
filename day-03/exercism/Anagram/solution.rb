@@ -7,7 +7,8 @@ class Anagram
 
   def match(candidates)
     candidates.select do |candidate|
-      candidate.chars.sort == @word.chars.sort
+      candidate != @word &&
+        candidate.chars.sort == @word.chars.sort
     end
   end
 end
