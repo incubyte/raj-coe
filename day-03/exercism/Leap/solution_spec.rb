@@ -10,4 +10,8 @@ RSpec.describe Year do
   it 'does not consider years divisible by 100 as leap years' do
     expect(described_class.leap?(1900)).to eq(false)
   end
+
+  it 'considers years divisible by 400 as leap years' do
+    expect(described_class.leap?(2000)).to eq(true)
+  end
 end
