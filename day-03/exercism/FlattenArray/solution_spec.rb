@@ -14,4 +14,8 @@ RSpec.describe FlattenArray do
   it "flattens a nested array" do
     expect(described_class.flatten([1, [2, 3]])).to eq([1, 2, 3])
   end
+
+  it "flattens arrays nested at multiple levels" do
+    expect(described_class.flatten([1, [2, [3, [4]]]])).to eq([1, 2, 3, 4])
+  end
 end

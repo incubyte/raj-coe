@@ -2,8 +2,12 @@
 
 class FlattenArray
   def self.flatten(array)
-    array.flat_map do |element|
-      element.is_a?(Array) ? element : [element]
+    array.each_with_object([]) do |element, result|
+      if element.is_a?(Array)
+        result.concat(flatten(element))
+      else
+        result << element
+      end
     end
   end
 end
