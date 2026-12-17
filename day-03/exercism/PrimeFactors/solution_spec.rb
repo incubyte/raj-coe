@@ -26,4 +26,12 @@ RSpec.describe PrimeFactors do
   it "returns repeated odd prime factors for 9" do
     expect(described_class.for(9)).to eq([3, 3])
   end
+
+  it "returns multiple different prime factors" do
+    expect(described_class.for(30)).to eq([2, 3, 5])
+  end
+
+  it "returns repeated and different prime factors" do
+    expect(described_class.for(60)).to eq([2, 2, 3, 5])
+  end
 end
