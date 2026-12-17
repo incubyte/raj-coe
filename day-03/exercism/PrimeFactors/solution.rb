@@ -2,13 +2,11 @@
 
 class PrimeFactors
   def self.for(number)
-    return [] if number == 1
-
     factors = []
     divisor = 2
 
-    while number > 1
-      while number % divisor == 0
+    while divisor * divisor <= number
+      while (number % divisor).zero?
         factors << divisor
         number /= divisor
       end
@@ -16,6 +14,7 @@ class PrimeFactors
       divisor += 1
     end
 
+    factors << number if number > 1
     factors
   end
 end
