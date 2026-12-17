@@ -18,4 +18,12 @@ RSpec.describe PrimeFactors do
   it "returns prime factors for 6" do
     expect(described_class.for(6)).to eq([2, 3])
   end
+
+  it "returns an odd prime number as its own factor" do
+    expect(described_class.for(3)).to eq([3])
+  end
+
+  it "returns repeated odd prime factors for 9" do
+    expect(described_class.for(9)).to eq([3, 3])
+  end
 end

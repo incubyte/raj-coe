@@ -5,13 +5,17 @@ class PrimeFactors
     return [] if number == 1
 
     factors = []
+    divisor = 2
 
-    while number.even?
-      factors << 2
-      number /= 2
+    while number > 1
+      while number % divisor == 0
+        factors << divisor
+        number /= divisor
+      end
+
+      divisor += 1
     end
 
-    factors << number if number > 1
     factors
   end
 end
