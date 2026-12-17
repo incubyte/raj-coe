@@ -22,4 +22,15 @@ RSpec.describe FlattenArray do
   it "removes nil values from the flattened array" do
     expect(described_class.flatten([1, nil, [2, nil, 3]])).to eq([1, 2, 3])
   end
+
+  it "does not modify the original array" do
+    original = [1, [2, nil, [3]]]
+    described_class.flatten(original)
+
+    expect(original).to eq([1, [2, nil, [3]]])
+  end
+
+  it "ignores empty nested arrays" do
+    expect(described_class.flatten([1, [], [2, []], 3])).to eq([1, 2, 3])
+  end
 end
