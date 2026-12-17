@@ -8,7 +8,7 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 
 | Day | Topic | Folder | Status |
 | --- | --- | --- | --- |
-| 1 | [Incubyte culture, feedback and AI setup](#day-1-incubyte-culture-feedback-and-ai-setup) | [day-01](day-01/) | In progress |
+| 1 | [Incubyte culture, feedback and AI setup](#day-1-incubyte-culture-feedback-and-ai-setup) | [day-01](day-01/) | Completed |
 | 2 | [Test-Driven Development with Ruby and RSpec](#day-2-test-driven-development-with-ruby-and-rspec) | [day-02](day-02/) | Completed |
 | 3–10 | Added as the program moves forward | – | Pending |
 
