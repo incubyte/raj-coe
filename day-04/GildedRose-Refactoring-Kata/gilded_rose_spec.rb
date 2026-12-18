@@ -16,4 +16,12 @@ describe GildedRose do
 
     expect(items[0].quality).to eq 9
   end
+
+  it "does not decrease quality below zero" do
+    items = [Item.new("foo", 5, 0)]
+
+    GildedRose.new(items).update_quality()
+
+    expect(items[0].quality).to eq 0
+  end
 end
