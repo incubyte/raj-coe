@@ -157,4 +157,20 @@ describe GildedRose do
 
     expect(items[0].quality).to eq 8
   end
+
+  it "decreases expired Conjured item quality by 4" do
+    items = [Item.new("Conjured Mana Cake", 0, 10)]
+
+    GildedRose.new(items).update_quality
+
+    expect(items[0].quality).to eq 6
+  end
+
+  it "does not decrease Conjured quality below zero" do
+    items = [Item.new("Conjured Mana Cake", 0, 2)]
+
+    GildedRose.new(items).update_quality
+
+    expect(items[0].quality).to eq 0
+  end
 end
