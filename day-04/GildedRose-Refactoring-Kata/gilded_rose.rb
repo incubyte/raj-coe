@@ -51,7 +51,9 @@ class GildedRose
 
   def update_special_item_quality(item)
     increase_quality(item)
-    update_backstage_passes_quality(item) if backstage_passes?(item)
+    return unless backstage_passes?(item)
+
+    update_backstage_passes_quality(item)
   end
 
   def update_backstage_passes_quality(item)
