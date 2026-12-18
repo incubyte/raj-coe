@@ -12,7 +12,7 @@ class GildedRose
 
   def update_quality
     @items.each do |item|
-      if item.name == AGED_BRIE || item.name == BACKSTAGE_PASSES
+      if special_item?(item)
         update_special_item_quality(item)
       else
         decrease_quality(item)
@@ -25,16 +25,31 @@ class GildedRose
 
   private
 
+  def special_item?(item)
+    item.name == AGED_BRIE || item.name == BACKSTAGE_PASSES
+  end
+
+  def backstage_passes?(item)
+    item.name == BACKSTAGE_PASSES
+  end
+
+  def aged_brie?(item)
+    item.name == AGED_BRIE
+  end
+
+  def sulfuras?(item)
+    item.name == SULFURAS
+  end
+
   def decrease_quality(item)
-    item.quality -= 1 if item.quality > 0 && item.name != SULFURAS
+    item.quality -= 1 if item.quality > 0 && !sulfuras?(item)
   end
 
   def update_special_item_quality(item)
     return if item.quality >= MAX_QUALITY
 
     item.quality += 1
-
-    update_backstage_passes_quality(item) if item.name == BACKSTAGE_PASSES
+    update_backstage_passes_quality(item) if backstage_passes?(item)
   end
 
   def update_backstage_passes_quality(item)
@@ -43,16 +58,16 @@ class GildedRose
   end
 
   def update_sell_in(item)
-    item.sell_in -= 1 unless item.name == SULFURAS
+    item.sell_in -= 1 unless sulfuras?(item)
   end
 
   def update_expired_item_quality(item)
-    if item.name == BACKSTAGE_PASSES
+    if backstage_passes?(item)
       item.quality = 0
       return
     end
 
-    if item.name == AGED_BRIE
+    if aged_brie?(item)
       item.quality += 1 if item.quality < MAX_QUALITY
       return
     end
