@@ -33,4 +33,12 @@ describe GildedRose do
     expect(items[0].quality).to eq 80
     expect(items[0].sell_in).to eq 5
   end
+
+  it "increases Aged Brie quality by 1" do
+    items = [Item.new("Aged Brie", 5, 10)]
+
+    GildedRose.new(items).update_quality()
+
+    expect(items[0].quality).to eq 11
+  end
 end
