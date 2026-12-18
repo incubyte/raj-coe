@@ -1,3 +1,9 @@
+require 'simplecov'
+
+SimpleCov.start do
+  enable_coverage :branch
+end
+
 require 'rspec'
 
 require File.join(File.dirname(__FILE__), 'gilded_rose')
@@ -136,5 +142,11 @@ describe GildedRose do
 
     expect(items[0].quality).to eq 80
     expect(items[0].sell_in).to eq(-1)
+  end
+
+  it "returns item details as a formatted string" do
+    item = Item.new("foo", 5, 10)
+
+    expect(item.to_s).to eq "foo, 5, 10"
   end
 end
