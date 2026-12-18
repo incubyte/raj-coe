@@ -1,8 +1,11 @@
+# frozen_string_literal: true
+
+# Updates the quality and sell-in values of items.
 class GildedRose
-  AGED_BRIE = "Aged Brie"
-  BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
-  SULFURAS = "Sulfuras, Hand of Ragnaros"
-  CONJURED = "Conjured Mana Cake"
+  AGED_BRIE = 'Aged Brie'
+  BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert'
+  SULFURAS = 'Sulfuras, Hand of Ragnaros'
+  CONJURED = 'Conjured Mana Cake'
   MAX_QUALITY = 50
   BACKSTAGE_FIRST_THRESHOLD = 11
   BACKSTAGE_SECOND_THRESHOLD = 6
@@ -22,7 +25,7 @@ class GildedRose
   def update_item(item)
     update_quality_for(item)
     update_sell_in(item)
-    update_expired_item_quality(item) if item.sell_in < 0
+    update_expired_item_quality(item) if item.sell_in.negative?
   end
 
   def update_quality_for(item)
@@ -57,7 +60,7 @@ class GildedRose
     return if sulfuras?(item)
 
     item.quality -= quality_decrease_amount(item)
-    item.quality = 0 if item.quality < 0
+    item.quality = 0 if item.quality.negative?
   end
 
   def quality_decrease_amount(item)
@@ -95,6 +98,7 @@ class GildedRose
   end
 end
 
+# Represents an item with a name, sell-in value, and quality.
 class Item
   attr_accessor :name, :sell_in, :quality
 
