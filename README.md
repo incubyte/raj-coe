@@ -11,16 +11,18 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 | 1 | [Incubyte culture, feedback and AI setup](#day-1-incubyte-culture-feedback-and-ai-setup) | [day-01](day-01/) | Completed |
 | 2 | [Test-Driven Development with Ruby and RSpec](#day-2-test-driven-development-with-ruby-and-rspec) | [day-02](day-02/) | Completed |
 | 3 | [Ruby Fundamentals: Scope, Blocks and Reading Code](#day-3-ruby-fundamentals-scope-blocks-and-reading-code) | [day-03](day-03/) | Completed |
-| 4–10 | Added as the program moves forward | – | Pending |
+| 4 | [Gilded Rose Refactoring Kata](#day-4-gilded-rose-refactoring-kata) | [day-04](day-04/) | Completed |
+| 5–10 | Added as the program moves forward | – | Pending |
 
 ## Repository structure
 
 ```text
 raj-coe/
-├── README.md    # Overview, progress and links
-├── day-01/      # Work for Day 1
-├── day-02/      # Work for Day 2
-└── day-03/      # Work for Day 3
+├── README.md
+├── day-01/
+├── day-02/
+├── day-03/
+└── day-04/
 ```
 
 ## Day 1: Incubyte Culture, Feedback and AI Setup
@@ -68,3 +70,16 @@ raj-coe/
 - [Prime Factors](day-03/exercism/PrimeFactors/)
 - [Pythagorean Triplet](day-03/exercism/PythagoreanTriplet/)
 - [Flatten Array](day-03/exercism/FlattenArray/)
+
+## Day 4: Gilded Rose Refactoring Kata
+
+### Goals
+
+- Write characterisation tests before changing existing code.
+- Achieve 100% line and branch coverage.
+- Understand code smells and refactoring techniques.
+- Refactor in small steps while keeping tests green.
+- Use meaningful Git commits to track each refactoring step.
+- Add the Conjured item feature test-first using TDD.
+- Use RuboCop to improve code style.
+- Understand how tests provide confidence when refactoring existing code.
