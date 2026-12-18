@@ -35,9 +35,16 @@ class GildedRose
 
     item.quality += 1
 
-    if item.name == BACKSTAGE_PASSES
-      item.quality += 1 if item.sell_in < BACKSTAGE_FIRST_THRESHOLD && item.quality < MAX_QUALITY
-      item.quality += 1 if item.sell_in < BACKSTAGE_SECOND_THRESHOLD && item.quality < MAX_QUALITY
+    update_backstage_passes_quality(item) if item.name == BACKSTAGE_PASSES
+  end
+
+  def update_backstage_passes_quality(item)
+    if item.sell_in < BACKSTAGE_FIRST_THRESHOLD && item.quality < MAX_QUALITY
+      item.quality += 1
+    end
+
+    if item.sell_in < BACKSTAGE_SECOND_THRESHOLD && item.quality < MAX_QUALITY
+      item.quality += 1
     end
   end
 
