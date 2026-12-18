@@ -39,23 +39,22 @@ class GildedRose
   end
 
   def update_backstage_passes_quality(item)
-    if item.sell_in < BACKSTAGE_FIRST_THRESHOLD && item.quality < MAX_QUALITY
-      item.quality += 1
-    end
-
-    if item.sell_in < BACKSTAGE_SECOND_THRESHOLD && item.quality < MAX_QUALITY
-      item.quality += 1
-    end
+    item.quality += 1 if item.sell_in < BACKSTAGE_FIRST_THRESHOLD && item.quality < MAX_QUALITY
+    item.quality += 1 if item.sell_in < BACKSTAGE_SECOND_THRESHOLD && item.quality < MAX_QUALITY
   end
 
   def update_expired_item_quality(item)
     if item.name == BACKSTAGE_PASSES
       item.quality = 0
-    elsif item.name == AGED_BRIE
-      item.quality += 1 if item.quality < MAX_QUALITY
-    else
-      decrease_quality(item)
+      return
     end
+
+    if item.name == AGED_BRIE
+      item.quality += 1 if item.quality < MAX_QUALITY
+      return
+    end
+
+    decrease_quality(item)
   end
 end
 
