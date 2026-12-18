@@ -2,6 +2,7 @@ class GildedRose
   AGED_BRIE = "Aged Brie"
   BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
   SULFURAS = "Sulfuras, Hand of Ragnaros"
+  CONJURED = "Conjured Mana Cake"
   MAX_QUALITY = 50
   BACKSTAGE_FIRST_THRESHOLD = 11
   BACKSTAGE_SECOND_THRESHOLD = 6
@@ -48,8 +49,14 @@ class GildedRose
     item.name == SULFURAS
   end
 
+  def conjured?(item)
+    item.name == CONJURED
+  end
+
   def decrease_quality(item)
-    item.quality -= 1 if item.quality > 0 && !sulfuras?(item)
+    amount = conjured?(item) ? 2 : 1
+    item.quality -= amount if item.quality > 0 && !sulfuras?(item)
+    item.quality = 0 if item.quality < 0
   end
 
   def increase_quality(item)
