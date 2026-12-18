@@ -45,16 +45,18 @@ class GildedRose
     item.quality -= 1 if item.quality > 0 && !sulfuras?(item)
   end
 
-  def update_special_item_quality(item)
-    return if item.quality >= MAX_QUALITY
+  def increase_quality(item)
+    item.quality += 1 if item.quality < MAX_QUALITY
+  end
 
-    item.quality += 1
+  def update_special_item_quality(item)
+    increase_quality(item)
     update_backstage_passes_quality(item) if backstage_passes?(item)
   end
 
   def update_backstage_passes_quality(item)
-    item.quality += 1 if item.sell_in < BACKSTAGE_FIRST_THRESHOLD && item.quality < MAX_QUALITY
-    item.quality += 1 if item.sell_in < BACKSTAGE_SECOND_THRESHOLD && item.quality < MAX_QUALITY
+    increase_quality(item) if item.sell_in < BACKSTAGE_FIRST_THRESHOLD
+    increase_quality(item) if item.sell_in < BACKSTAGE_SECOND_THRESHOLD
   end
 
   def update_sell_in(item)
@@ -65,7 +67,7 @@ class GildedRose
     return item.quality = 0 if backstage_passes?(item)
 
     if aged_brie?(item)
-      item.quality += 1 if item.quality < MAX_QUALITY
+      increase_quality(item)
       return
     end
 
