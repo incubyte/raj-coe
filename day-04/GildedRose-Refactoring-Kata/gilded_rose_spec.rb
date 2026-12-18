@@ -76,4 +76,13 @@ describe GildedRose do
     expect(items[0].quality).to eq 11
     expect(items[0].sell_in).to eq 10
   end
+
+  it "increases Backstage passes quality by 2 when sell_in is below 11" do
+    items = [Item.new("Backstage passes to a TAFKAL80ETC concert", 10, 10)]
+
+    GildedRose.new(items).update_quality()
+
+    expect(items[0].quality).to eq 12
+    expect(items[0].sell_in).to eq 9
+  end
 end
