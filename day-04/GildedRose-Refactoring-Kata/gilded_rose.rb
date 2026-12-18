@@ -10,41 +10,44 @@ class GildedRose
     @items = items
   end
 
-  def update_quality()
+  def update_quality
     @items.each do |item|
-      if item.name != AGED_BRIE && item.name != BACKSTAGE_PASSES
-        if item.quality > 0 && item.name != SULFURAS
-          item.quality -= 1
-        end
+      if item.name == AGED_BRIE || item.name == BACKSTAGE_PASSES
+        update_special_item_quality(item)
       else
-        if item.quality < MAX_QUALITY
-          item.quality += 1
-          if item.name == BACKSTAGE_PASSES
-            if item.sell_in < BACKSTAGE_FIRST_THRESHOLD && item.quality < MAX_QUALITY
-              item.quality += 1
-            end
-            if item.sell_in < BACKSTAGE_SECOND_THRESHOLD && item.quality < MAX_QUALITY
-              item.quality += 1
-            end
-          end
-        end
+        decrease_quality(item)
       end
 
       item.sell_in -= 1 unless item.name == SULFURAS
 
-      if item.sell_in < 0
-        if item.name != AGED_BRIE
-          if item.name == BACKSTAGE_PASSES
-            item.quality = 0
-          elsif item.quality > 0 && item.name != SULFURAS
-            item.quality -= 1
-          end
-        else
-          if item.quality < MAX_QUALITY
-            item.quality += 1
-          end
-        end
-      end
+      update_expired_item_quality(item) if item.sell_in < 0
+    end
+  end
+
+  private
+
+  def decrease_quality(item)
+    item.quality -= 1 if item.quality > 0 && item.name != SULFURAS
+  end
+
+  def update_special_item_quality(item)
+    return if item.quality >= MAX_QUALITY
+
+    item.quality += 1
+
+    if item.name == BACKSTAGE_PASSES
+      item.quality += 1 if item.sell_in < BACKSTAGE_FIRST_THRESHOLD && item.quality < MAX_QUALITY
+      item.quality += 1 if item.sell_in < BACKSTAGE_SECOND_THRESHOLD && item.quality < MAX_QUALITY
+    end
+  end
+
+  def update_expired_item_quality(item)
+    if item.name == BACKSTAGE_PASSES
+      item.quality = 0
+    elsif item.name == AGED_BRIE
+      item.quality += 1 if item.quality < MAX_QUALITY
+    else
+      decrease_quality(item)
     end
   end
 end
