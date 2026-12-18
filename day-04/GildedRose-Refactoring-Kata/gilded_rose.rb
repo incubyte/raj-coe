@@ -1,23 +1,32 @@
 # frozen_string_literal: true
 
-# Updates the quality and sell-in values of items.
+# Coordinates updates for all items.
 class GildedRose
-  AGED_BRIE = 'Aged Brie'
-  BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert'
-  SULFURAS = 'Sulfuras, Hand of Ragnaros'
-  CONJURED = 'Conjured Mana Cake'
-  MAX_QUALITY = 50
-  BACKSTAGE_FIRST_THRESHOLD = 11
-  BACKSTAGE_SECOND_THRESHOLD = 6
-
   def initialize(items)
     @items = items
+    @item_updater = ItemUpdater.new
   end
 
   def update_quality
     @items.each do |item|
-      update_item(item)
+      @item_updater.update(item)
     end
+  end
+end
+
+# Handles item-specific quality and sell-in update rules.
+class ItemUpdater
+  AGED_BRIE = "Aged Brie"
+  BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
+  SULFURAS = "Sulfuras, Hand of Ragnaros"
+  CONJURED = "Conjured Mana Cake"
+
+  MAX_QUALITY = 50
+  BACKSTAGE_FIRST_THRESHOLD = 11
+  BACKSTAGE_SECOND_THRESHOLD = 6
+
+  def update(item)
+    update_item(item)
   end
 
   private
