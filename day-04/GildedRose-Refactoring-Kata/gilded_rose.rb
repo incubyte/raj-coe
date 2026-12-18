@@ -2,6 +2,9 @@ class GildedRose
   AGED_BRIE = "Aged Brie"
   BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
   SULFURAS = "Sulfuras, Hand of Ragnaros"
+  MAX_QUALITY = 50
+  BACKSTAGE_FIRST_THRESHOLD = 11
+  BACKSTAGE_SECOND_THRESHOLD = 6
 
   def initialize(items)
     @items = items
@@ -14,32 +17,30 @@ class GildedRose
           item.quality -= 1
         end
       else
-        if item.quality < 50
+        if item.quality < MAX_QUALITY
           item.quality += 1
           if item.name == BACKSTAGE_PASSES
-            if item.sell_in < 11 && item.quality < 50
+            if item.sell_in < BACKSTAGE_FIRST_THRESHOLD && item.quality < MAX_QUALITY
               item.quality += 1
             end
-            if item.sell_in < 6 && item.quality < 50
+            if item.sell_in < BACKSTAGE_SECOND_THRESHOLD && item.quality < MAX_QUALITY
               item.quality += 1
             end
           end
         end
       end
-      if item.name != SULFURAS
-        item.sell_in -= 1
-      end
+
+      item.sell_in -= 1 unless item.name == SULFURAS
+
       if item.sell_in < 0
         if item.name != AGED_BRIE
-          if item.name != BACKSTAGE_PASSES
-            if item.quality > 0 && item.name != SULFURAS
-              item.quality -= 1
-            end
-          else
+          if item.name == BACKSTAGE_PASSES
             item.quality = 0
+          elsif item.quality > 0 && item.name != SULFURAS
+            item.quality -= 1
           end
         else
-          if item.quality < 50
+          if item.quality < MAX_QUALITY
             item.quality += 1
           end
         end
