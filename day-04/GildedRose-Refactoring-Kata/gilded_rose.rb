@@ -54,9 +54,14 @@ class GildedRose
   end
 
   def decrease_quality(item)
-    amount = conjured?(item) ? 2 : 1
-    item.quality -= amount if item.quality > 0 && !sulfuras?(item)
+    return if sulfuras?(item)
+
+    item.quality -= quality_decrease_amount(item)
     item.quality = 0 if item.quality < 0
+  end
+
+  def quality_decrease_amount(item)
+    conjured?(item) ? 2 : 1
   end
 
   def increase_quality(item)
