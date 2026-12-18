@@ -12,18 +12,25 @@ class GildedRose
 
   def update_quality
     @items.each do |item|
-      if special_item?(item)
-        update_special_item_quality(item)
-      else
-        decrease_quality(item)
-      end
-
-      update_sell_in(item)
-      update_expired_item_quality(item) if item.sell_in < 0
+      update_item(item)
     end
   end
 
   private
+
+  def update_item(item)
+    update_quality_for(item)
+    update_sell_in(item)
+    update_expired_item_quality(item) if item.sell_in < 0
+  end
+
+  def update_quality_for(item)
+    if special_item?(item)
+      update_special_item_quality(item)
+    else
+      decrease_quality(item)
+    end
+  end
 
   def special_item?(item)
     aged_brie?(item) || backstage_passes?(item)
@@ -66,14 +73,13 @@ class GildedRose
   end
 
   def update_expired_item_quality(item)
-    return item.quality = 0 if backstage_passes?(item)
-
-    if aged_brie?(item)
+    if backstage_passes?(item)
+      item.quality = 0
+    elsif aged_brie?(item)
       increase_quality(item)
-      return
+    else
+      decrease_quality(item)
     end
-
-    decrease_quality(item)
   end
 end
 
