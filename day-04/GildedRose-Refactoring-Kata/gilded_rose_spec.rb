@@ -41,4 +41,12 @@ describe GildedRose do
 
     expect(items[0].quality).to eq 11
   end
+
+  it "does not increase Aged Brie quality above 50" do
+    items = [Item.new("Aged Brie", 5, 50)]
+
+    GildedRose.new(items).update_quality()
+
+    expect(items[0].quality).to eq 50
+  end
 end
