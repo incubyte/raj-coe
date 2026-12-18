@@ -26,7 +26,7 @@ class GildedRose
   private
 
   def special_item?(item)
-    item.name == AGED_BRIE || item.name == BACKSTAGE_PASSES
+    aged_brie?(item) || backstage_passes?(item)
   end
 
   def backstage_passes?(item)
@@ -62,10 +62,7 @@ class GildedRose
   end
 
   def update_expired_item_quality(item)
-    if backstage_passes?(item)
-      item.quality = 0
-      return
-    end
+    return item.quality = 0 if backstage_passes?(item)
 
     if aged_brie?(item)
       item.quality += 1 if item.quality < MAX_QUALITY
