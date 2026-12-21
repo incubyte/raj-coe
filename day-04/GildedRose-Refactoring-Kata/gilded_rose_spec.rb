@@ -315,4 +315,40 @@ describe GildedRose do
       expect(item.sell_in).to eq(-1)
     end
   end
+
+  describe ConjuredItemUpdater do
+    it "decreases quality by 2" do
+      item = Item.new("Conjured Mana Cake", 5, 10)
+
+      ConjuredItemUpdater.new.update(item)
+
+      expect(item.quality).to eq 8
+      expect(item.sell_in).to eq 4
+    end
+
+    it "decreases quality by 4 after the sell-by date" do
+      item = Item.new("Conjured Mana Cake", 0, 10)
+
+      ConjuredItemUpdater.new.update(item)
+
+      expect(item.quality).to eq 6
+      expect(item.sell_in).to eq(-1)
+    end
+
+    it "does not decrease quality below zero" do
+      item = Item.new("Conjured Mana Cake", 5, 1)
+
+      ConjuredItemUpdater.new.update(item)
+
+      expect(item.quality).to eq 0
+    end
+
+    it "does not decrease expired quality below zero" do
+      item = Item.new("Conjured Mana Cake", 0, 2)
+
+      ConjuredItemUpdater.new.update(item)
+
+      expect(item.quality).to eq 0
+    end
+  end
 end

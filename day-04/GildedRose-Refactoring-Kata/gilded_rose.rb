@@ -32,10 +32,10 @@ class ItemUpdater
       BackstagePassesUpdater.new.update(item)
     elsif sulfuras?(item)
       SulfurasUpdater.new.update(item)
-    elsif normal_item?(item)
-      NormalItemUpdater.new.update(item)
+    elsif conjured?(item)
+      ConjuredItemUpdater.new.update(item)
     else
-      update_item(item)
+      NormalItemUpdater.new.update(item)
     end
   end
 
@@ -197,5 +197,20 @@ end
 class SulfurasUpdater
   def update(_item)
     # Sulfuras never changes.
+  end
+end
+
+# Handles Conjured item updates.
+class ConjuredItemUpdater
+  def update(item)
+    item.quality -= 2
+    item.quality = 0 if item.quality.negative?
+
+    item.sell_in -= 1
+
+    return unless item.sell_in.negative?
+
+    item.quality -= 2
+    item.quality = 0 if item.quality.negative?
   end
 end
