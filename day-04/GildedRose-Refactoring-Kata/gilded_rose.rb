@@ -26,7 +26,9 @@ class ItemUpdater
   BACKSTAGE_SECOND_THRESHOLD = 6
 
   def update(item)
-    if normal_item?(item)
+    if aged_brie?(item)
+      AgedBrieUpdater.new.update(item)
+    elsif normal_item?(item)
       NormalItemUpdater.new.update(item)
     else
       update_item(item)
@@ -145,5 +147,24 @@ class NormalItemUpdater
 
     item.quality -= 1
     item.quality = 0 if item.quality.negative?
+  end
+end
+
+# Handles Aged Brie updates.
+class AgedBrieUpdater
+  MAX_QUALITY = 50
+
+  def update(item)
+    increase_quality(item)
+
+    item.sell_in -= 1
+
+    increase_quality(item) if item.sell_in.negative?
+  end
+
+  private
+
+  def increase_quality(item)
+    item.quality += 1 if item.quality < MAX_QUALITY
   end
 end

@@ -213,4 +213,40 @@ describe GildedRose do
       expect(item.quality).to eq 0
     end
   end
+
+  describe AgedBrieUpdater do
+    it "increases quality by 1" do
+      item = Item.new("Aged Brie", 5, 10)
+
+      AgedBrieUpdater.new.update(item)
+
+      expect(item.quality).to eq 11
+      expect(item.sell_in).to eq 4
+    end
+
+    it "increases quality by 2 after the sell-by date" do
+      item = Item.new("Aged Brie", 0, 10)
+
+      AgedBrieUpdater.new.update(item)
+
+      expect(item.quality).to eq 12
+      expect(item.sell_in).to eq(-1)
+    end
+
+    it "does not increase quality above 50" do
+      item = Item.new("Aged Brie", 5, 50)
+
+      AgedBrieUpdater.new.update(item)
+
+      expect(item.quality).to eq 50
+    end
+
+    it "does not increase expired quality above 50" do
+      item = Item.new("Aged Brie", 0, 50)
+
+      AgedBrieUpdater.new.update(item)
+
+      expect(item.quality).to eq 50
+    end
+  end
 end
