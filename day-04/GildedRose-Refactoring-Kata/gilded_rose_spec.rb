@@ -295,4 +295,24 @@ describe GildedRose do
       expect(item.quality).to eq 50
     end
   end
+
+  describe SulfurasUpdater do
+    it "does not change quality or sell-in" do
+      item = Item.new("Sulfuras, Hand of Ragnaros", 5, 80)
+
+      SulfurasUpdater.new.update(item)
+
+      expect(item.quality).to eq 80
+      expect(item.sell_in).to eq 5
+    end
+
+    it "does not change quality or sell-in when sell-in is negative" do
+      item = Item.new("Sulfuras, Hand of Ragnaros", -1, 80)
+
+      SulfurasUpdater.new.update(item)
+
+      expect(item.quality).to eq 80
+      expect(item.sell_in).to eq(-1)
+    end
+  end
 end

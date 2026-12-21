@@ -30,6 +30,8 @@ class ItemUpdater
       AgedBrieUpdater.new.update(item)
     elsif backstage_passes?(item)
       BackstagePassesUpdater.new.update(item)
+    elsif sulfuras?(item)
+      SulfurasUpdater.new.update(item)
     elsif normal_item?(item)
       NormalItemUpdater.new.update(item)
     else
@@ -188,5 +190,12 @@ class BackstagePassesUpdater
 
   def increase_quality(item)
     item.quality += 1 if item.quality < MAX_QUALITY
+  end
+end
+
+# Handles Sulfuras updates.
+class SulfurasUpdater
+  def update(_item)
+    # Sulfuras never changes.
   end
 end
