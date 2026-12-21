@@ -1,6 +1,7 @@
 #!/usr/bin/ruby -w
+# frozen_string_literal: true
 
-require File.join(File.dirname(__FILE__), 'gilded_rose')
+require File.join(File.dirname(__FILE__), "gilded_rose")
 
 puts "OMGHAI!"
 items = [
@@ -13,13 +14,11 @@ items = [
   Item.new("Backstage passes to a TAFKAL80ETC concert", 10, 49),
   Item.new("Backstage passes to a TAFKAL80ETC concert", 5, 49),
   # This Conjured item does not work properly yet
-  Item.new("Conjured Mana Cake", 3, 6), # <-- :O
+  Item.new("Conjured Mana Cake", 3, 6) # <-- :O
 ]
 
 days = 2
-if ARGV.size > 0
-  days = ARGV[0].to_i + 1
-end
+days = ARGV[0].to_i + 1 if ARGV.size.positive?
 
 gilded_rose = GildedRose.new items
 (0...days).each do |day|

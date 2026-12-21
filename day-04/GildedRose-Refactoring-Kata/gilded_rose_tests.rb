@@ -1,10 +1,13 @@
-require 'minitest/autorun'
-require_relative 'gilded_rose'
+# frozen_string_literal: true
 
+require "minitest/autorun"
+require_relative "gilded_rose"
+
+# Tests the Gilded Rose simulation.
 class TestGildedRose < Minitest::Test
   def test_foo
     items = [Item.new("foo", 0, 0)]
-    GildedRose.new(items).update_quality()
+    GildedRose.new(items).update_quality
     assert_equal "fixme", items[0].name
   end
 end
