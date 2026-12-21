@@ -175,4 +175,14 @@ describe GildedRose do
 
     expect(items[0].quality).to eq 0
   end
+
+  it "uses the injected item updater" do
+    item = Item.new("foo", 5, 10)
+
+    updater = double("ItemUpdater")
+    expect(updater).to receive(:update).with(item)
+
+    gilded_rose = GildedRose.new([item], updater)
+    gilded_rose.update_quality
+  end
 end

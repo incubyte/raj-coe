@@ -2,9 +2,9 @@
 
 # Coordinates updates for all items.
 class GildedRose
-  def initialize(items)
+  def initialize(items, item_updater = ItemUpdater.new)
     @items = items
-    @item_updater = ItemUpdater.new
+    @item_updater = item_updater
   end
 
   def update_quality
