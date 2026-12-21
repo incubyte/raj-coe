@@ -249,4 +249,50 @@ describe GildedRose do
       expect(item.quality).to eq 50
     end
   end
+
+  describe BackstagePassesUpdater do
+    it "increases quality by 1 when sell-in is above 10" do
+      item = Item.new("Backstage passes to a TAFKAL80ETC concert", 15, 10)
+
+      BackstagePassesUpdater.new.update(item)
+
+      expect(item.quality).to eq 11
+      expect(item.sell_in).to eq 14
+    end
+
+    it "increases quality by 2 when sell-in is 10 or below" do
+      item = Item.new("Backstage passes to a TAFKAL80ETC concert", 10, 10)
+
+      BackstagePassesUpdater.new.update(item)
+
+      expect(item.quality).to eq 12
+      expect(item.sell_in).to eq 9
+    end
+
+    it "increases quality by 3 when sell-in is 5 or below" do
+      item = Item.new("Backstage passes to a TAFKAL80ETC concert", 5, 10)
+
+      BackstagePassesUpdater.new.update(item)
+
+      expect(item.quality).to eq 13
+      expect(item.sell_in).to eq 4
+    end
+
+    it "sets quality to zero after the concert" do
+      item = Item.new("Backstage passes to a TAFKAL80ETC concert", 0, 10)
+
+      BackstagePassesUpdater.new.update(item)
+
+      expect(item.quality).to eq 0
+      expect(item.sell_in).to eq(-1)
+    end
+
+    it "does not increase quality above 50" do
+      item = Item.new("Backstage passes to a TAFKAL80ETC concert", 5, 50)
+
+      BackstagePassesUpdater.new.update(item)
+
+      expect(item.quality).to eq 50
+    end
+  end
 end
