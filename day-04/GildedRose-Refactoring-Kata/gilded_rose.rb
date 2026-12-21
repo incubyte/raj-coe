@@ -26,10 +26,21 @@ class ItemUpdater
   BACKSTAGE_SECOND_THRESHOLD = 6
 
   def update(item)
-    update_item(item)
+    if normal_item?(item)
+      NormalItemUpdater.new.update(item)
+    else
+      update_item(item)
+    end
   end
 
   private
+
+  def normal_item?(item)
+    !aged_brie?(item) &&
+      !backstage_passes?(item) &&
+      !sulfuras?(item) &&
+      !conjured?(item)
+  end
 
   def update_item(item)
     update_quality_for(item)
@@ -119,5 +130,20 @@ class Item
 
   def to_s
     "#{@name}, #{@sell_in}, #{@quality}"
+  end
+end
+
+# Handles normal item updates.
+class NormalItemUpdater
+  def update(item)
+    item.quality -= 1
+    item.quality = 0 if item.quality.negative?
+
+    item.sell_in -= 1
+
+    return unless item.sell_in.negative?
+
+    item.quality -= 1
+    item.quality = 0 if item.quality.negative?
   end
 end

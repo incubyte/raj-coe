@@ -185,4 +185,32 @@ describe GildedRose do
     gilded_rose = GildedRose.new([item], updater)
     gilded_rose.update_quality
   end
+
+  describe NormalItemUpdater do
+    it "decreases normal item quality by 1" do
+      item = Item.new("foo", 5, 10)
+
+      NormalItemUpdater.new.update(item)
+
+      expect(item.quality).to eq 9
+      expect(item.sell_in).to eq 4
+    end
+
+    it "decreases quality by 2 after the sell-by date" do
+      item = Item.new("foo", 0, 10)
+
+      NormalItemUpdater.new.update(item)
+
+      expect(item.quality).to eq 8
+      expect(item.sell_in).to eq(-1)
+    end
+
+    it "does not decrease quality below zero" do
+      item = Item.new("foo", 5, 0)
+
+      NormalItemUpdater.new.update(item)
+
+      expect(item.quality).to eq 0
+    end
+  end
 end
