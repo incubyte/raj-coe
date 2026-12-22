@@ -363,3 +363,79 @@ A few things that stood out:
 Overall, this exercise helped me move beyond understanding individual Rails methods and start understanding how a larger Rails application is structured.
 
 ---
+
+## 8. Merged Pull Request Review
+
+**PR:** [#2517 – Data exports](https://github.com/maybe-finance/maybe/pull/2517)
+
+### Files reviewed
+
+- [FamilyExportsController](maybe/app/controllers/family_exports_controller.rb)
+- [FamilyDataExportJob](maybe/app/jobs/family_data_export_job.rb)
+- [Family::DataExporter](maybe/app/models/family/data_exporter.rb)
+- [FamilyExport](maybe/app/models/family_export.rb)
+
+### What does this PR do?
+
+This PR introduces a data export feature that allows users to export their family data.
+
+The export includes accounts, transactions, trades and categories in CSV format, along with a combined NDJSON file. These files are packaged into a ZIP archive.
+
+The implementation uses a background job so that the user doesn't have to wait for the complete export during the HTTP request.
+
+### Two strengths
+
+**1. Good separation of responsibilities**
+
+I like how the implementation separates the export workflow into different classes.
+
+- `FamilyExportsController` handles the HTTP requests.
+- `FamilyDataExportJob` manages background execution.
+- `Family::DataExporter` handles generating the export files.
+- `FamilyExport` tracks the export status and attached file.
+
+This makes each class easier to understand and keeps the controller from becoming responsible for the entire export process.
+
+**2. Family-level data scoping and efficient queries**
+
+I noticed that the exporter uses associations such as `@family.accounts` and `@family.transactions` instead of querying all records globally.
+
+It also uses `includes` to preload associated records and `find_each` to process records in batches.
+
+I like these decisions because they help keep the export restricted to the correct family and reduce unnecessary database queries and memory usage when iterating through records.
+
+### Two questions
+
+**1. Memory usage for large exports**
+
+In `generate_export`, the ZIP file is created using `Zip::OutputStream.write_buffer`. The NDJSON generation also collects all records into a `lines` array before joining them.
+
+Could this consume a significant amount of memory when a family has a large number of transactions and accounts? Would streaming the output or writing it to a temporary file be worth considering?
+
+**2. CSV Formula Injection**
+
+The exporter writes user-provided values such as transaction names and notes directly into CSV files.
+
+What happens if these values start with characters like `=`, `+`, `-` or `@`? Spreadsheet applications such as Excel may interpret these values as formulas when users open the exported CSV.
+
+Do we need to sanitise these values before exporting them?
+
+**Suggestion:** Consider escaping potentially dangerous cell values to prevent CSV formula injection.
+
+I raised this because CSV formatting handles commas, quotes and newlines, but it doesn't automatically protect users from spreadsheet formula injection.
+
+### My takeaway
+
+I liked how this PR uses separate classes to handle the export workflow instead of putting everything into the controller or model.
+
+While reading the code, I also paid attention to how records are queried, how large datasets are processed and how exported data is handled safely.
+
+One thing I learned is that writing code that works for small datasets is not always enough. We should also think about memory usage, query performance and security when building features that process and export user data.
+
+---
+
+## References
+
+- [Maybe Rails Repository](https://github.com/maybe-finance/maybe)
+- [PR #2517 – Data exports](https://github.com/maybe-finance/maybe/pull/2517)
+- [PR #2517 – Files changed](https://github.com/maybe-finance/maybe/pull/2517/files)
