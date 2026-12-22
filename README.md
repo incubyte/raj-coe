@@ -10,9 +10,10 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 | --- | --- | --- | --- |
 | 1 | [Incubyte culture, feedback and AI setup](#day-1-incubyte-culture-feedback-and-ai-setup) | [day-01](day-01/) | Completed |
 | 2 | [Test-Driven Development with Ruby and RSpec](#day-2-test-driven-development-with-ruby-and-rspec) | [day-02](day-02/) | Completed |
-| 3 | [Ruby Fundamentals: Scope, Blocks and Reading Code](#day-3-ruby-fundamentals-scope-blocks-and-reading-code) | [day-03](day-03/) | Completed |
+| 3 | [Ruby Fundamentals: Scope, Blocks and Reading Code](#day-3-ruby-fundamentals--scope-blocks-and-reading-code) | [day-03](day-03/) | Completed |
 | 4 | [Gilded Rose Refactoring Kata](#day-4-gilded-rose-refactoring-kata) | [day-04](day-04/) | Completed |
-| 5–10 | Added as the program moves forward | – | Pending |
+| 5 | [Object-Oriented Design](#day-5-object-oriented-design) | [day-05](day-05/) | Completed |
+| 6–10 | Added as the program moves forward | – | Pending |
 
 ## Repository structure
 
@@ -22,7 +23,8 @@ raj-coe/
 ├── day-01/
 ├── day-02/
 ├── day-03/
-└── day-04/
+├── day-04/
+└── day-05/
 ```
 
 ## Day 1: Incubyte Culture, Feedback and AI Setup
@@ -83,3 +85,20 @@ raj-coe/
 - Add the Conjured item feature test-first using TDD.
 - Use RuboCop to improve code style.
 - Understand how tests provide confidence when refactoring existing code.
+
+## Day 5: Object-Oriented Design
+
+### Goals
+
+- Understand the Single Responsibility Principle (SRP).
+- Learn dependency injection and dependency management.
+- Understand composition and polymorphism.
+- Compare inheritance and composition.
+- Apply the Open-Closed Principle (OCP).
+- Understand the Tell, Don't Ask principle.
+- Compare the Day 4 Gilded Rose implementation with Sandi Metz's approach.
+- Refactor the Gilded Rose into smaller objects with separate updater classes.
+- Replace item conditionals with an updater registry.
+- Reflect on when duplication is better than creating the wrong abstraction.
+
+**Day 5 work:** [Read the Day 5 README](day-05/README.md)
