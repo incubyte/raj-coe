@@ -76,4 +76,23 @@ The Ruby behaviours that surprised me most:
 - `puts` returns `nil`, which matters when used inside `map`.
 - `dup` creates a shallow copy, not a deep copy.
 
+### Predict-the-Output: Mistakes and Learnings
+
+- **Variable scope:** I expected variables created inside an `each` block to behave like method-local variables. Learned that blocks can access and modify outer local variables.
+- **`for` vs `each`:** I expected both to have the same variable scope. Learned that `for` does not create a new block scope.
+- **`map` and `puts`:** I expected `map` to collect the printed values, but got `nil` because `puts` returns `nil`.
+- **`dup`:** I expected changes to a duplicated object not to affect the original. Learned that `dup` is a shallow copy, so nested objects remain shared.
+- **Proc vs lambda:** I expected both to handle arguments and `return` in the same way. Learned that lambdas have stricter argument handling and different return behaviour.
+
+
+**Exercism Exercises**
+
+- **Anagram:** Initially missed excluding the original word. Fixed it by checking for identical words before comparing letters.
+- **Leap Year:** Overlooked the century-year exception. Learned to check divisibility by 400 for century years.
+- **Prime Factors:** Verified that repeated factors must be included, such as `[2, 2]` for 4.
+- **Pythagorean Triplet:** Learned to check both the triplet condition and the required sum.
+- **Flatten Array:** Learned to handle nested arrays recursively rather than only flattening one level.
+
+**Learning:** Comparing predictions with actual output and testing edge cases helped me correct assumptions and understand Ruby more deeply.
+
 **Key takeaway:** Understanding Ruby's scope, blocks, and collection methods helped me become more confident reading and writing Ruby code.
