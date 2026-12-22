@@ -60,7 +60,14 @@
 
 ## Plugins
 
-- I looked at the Incubyte plugins for Claude Code: https://github.com/incubyte/ai-plugins
+- Explored the Incubyte plugins for Claude Code: [AI Plugins](https://github.com/incubyte/ai-plugins)
+- Installed and tested the BEE and Learn plugins successfully.
+
+### Screenshots
+
+- [Plugin overview](screenshots/plugin.png)
+- [BEE plugin](screenshots/bee.png)
+- [Learn plugin](screenshots/learn.png)
 
 ## My value and XP practice
 
