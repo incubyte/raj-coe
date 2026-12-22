@@ -57,7 +57,86 @@
   expect(RomanNumerals.convert(5)).to eq("V")
   ```
 
-## 5. Testing
+## 5. Roman Numerals Implementation Walkthrough
+
+### 1. Roman numeral mapping
+
+```ruby
+ROMAN_NUMERALS = {
+  1000 => "M",
+  900 => "CM",
+  500 => "D",
+  400 => "CD",
+  100 => "C",
+  90 => "XC",
+  50 => "L",
+  40 => "XL",
+  10 => "X",
+  9 => "IX",
+  5 => "V",
+  4 => "IV",
+  1 => "I"
+}.freeze
+```
+
+- Stores integer values and their Roman numeral symbols.
+- Values are arranged from largest to smallest.
+- Includes subtractive combinations like 4 (IV) and 9 (IX).
+- `freeze` prevents accidental modification.
+
+### 2. Convert method
+
+```ruby
+def self.convert(number)
+  validate_input(number)
+
+  ROMAN_NUMERALS.each do |value, symbol|
+    if number >= value
+      remainder = number - value
+      return symbol if remainder == 0
+
+      return symbol + convert(remainder)
+    end
+  end
+end
+```
+
+- First validates the input.
+- Iterates through the mapping from largest to smallest.
+- Finds the largest value that fits into the given number.
+- Subtracts that value to calculate the remainder.
+- If nothing remains, returns the symbol.
+- Otherwise, recursively converts the remainder and combines both symbols.
+
+### 3. Input validation
+
+```ruby
+def self.validate_input(number)
+  raise ArgumentError, "Input must be an integer" unless number.is_a?(Integer)
+  raise ArgumentError, "Number must be between 1 and 3999" unless (1..3999).include?(number)
+end
+
+private_class_method :validate_input
+```
+
+- Checks that the input is an integer.
+- Ensures the number is between 1 and 3999.
+- Raises `ArgumentError` for invalid input.
+- `private_class_method` prevents calling the validation method directly from outside the class.
+
+### Example: convert(14)
+
+1. Finds 10 → X.
+2. Subtracts 10 from 14. Remainder = 4.
+3. Calls `convert(4)` recursively.
+4. Finds 4 → IV.
+5. Combines X + IV.
+
+Result: `XIV`
+
+**Key learning:** Recursion and a greedy approach helped keep the conversion logic simple without writing separate conditions for every number.
+
+## 6. Testing
 
 From the project root folder:
 
