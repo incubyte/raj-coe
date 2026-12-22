@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
+require_relative "../item_constants"
+
 # Handles Backstage Passes updates.
 class BackstagePassesUpdater
-  MAX_QUALITY = 50
-
   def update(item)
     increase_quality(item)
-    increase_quality(item) if item.sell_in < 11
-    increase_quality(item) if item.sell_in < 6
+    increase_quality(item) if item.sell_in < ItemConstants::BACKSTAGE_FIRST_THRESHOLD
+    increase_quality(item) if item.sell_in < ItemConstants::BACKSTAGE_SECOND_THRESHOLD
 
     item.sell_in -= 1
     item.quality = 0 if item.sell_in.negative?
@@ -16,6 +16,6 @@ class BackstagePassesUpdater
   private
 
   def increase_quality(item)
-    item.quality += 1 if item.quality < MAX_QUALITY
+    item.quality += 1 if item.quality < ItemConstants::MAX_QUALITY
   end
 end

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
+require_relative "../item_constants"
+
 # Handles Aged Brie updates.
 class AgedBrieUpdater
-  MAX_QUALITY = 50
-
   def update(item)
     increase_quality(item)
 
@@ -15,6 +15,6 @@ class AgedBrieUpdater
   private
 
   def increase_quality(item)
-    item.quality += 1 if item.quality < MAX_QUALITY
+    item.quality += 1 if item.quality < ItemConstants::MAX_QUALITY
   end
 end
