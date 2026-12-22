@@ -13,7 +13,8 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 | 3 | [Ruby Fundamentals: Scope, Blocks and Reading Code](#day-3-ruby-fundamentals--scope-blocks-and-reading-code) | [day-03](day-03/) | Completed |
 | 4 | [Gilded Rose Refactoring Kata](#day-4-gilded-rose-refactoring-kata) | [day-04](day-04/) | Completed |
 | 5 | [Object-Oriented Design](#day-5-object-oriented-design) | [day-05](day-05/) | Completed |
-| 6–10 | Added as the program moves forward | – | Pending |
+| 6 | [Reading and Reviewing Real Rails Code](#day-6-reading-and-reviewing-real-rails-code) | [day-06](day-06/) | Completed |
+| 7–10 | Added as the program moves forward | – | Pending |
 
 ## Repository structure
 
@@ -24,7 +25,10 @@ raj-coe/
 ├── day-02/
 ├── day-03/
 ├── day-04/
-└── day-05/
+├── day-05/
+└── day-06/
+    ├── README.md
+    └── maybe/
 ```
 
 ## Day 1: Incubyte Culture, Feedback and AI Setup
@@ -102,3 +106,18 @@ raj-coe/
 - Reflect on when duplication is better than creating the wrong abstraction.
 
 **Day 5 work:** [Read the Day 5 README](day-05/README.md)
+
+## Day 6: Reading and Reviewing Real Rails Code
+
+### Goals
+
+- Set up and run the Maybe Rails application locally.
+- Explore the structure of a real-world Rails application.
+- Trace a transaction creation flow from route to controller, models and background jobs.
+- Understand how Entry and Transaction models work together using Delegated Types.
+- Explore ActiveSupport::Concern, polymorphic associations and service objects.
+- Understand account synchronisation and background job execution.
+- Review a merged pull request and identify strengths and possible improvements.
+- Consider performance and security while reviewing export functionality.
+
+**Day 6 work:** [Read the Day 6 README](day-06/README.md)
