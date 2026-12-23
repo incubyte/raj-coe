@@ -134,6 +134,19 @@ RSpec.describe "Tasks API", type: :request do
       end
     end
 
+    context "with an invalid assignee email" do
+      it "returns an unprocessable content response" do
+        patch "/tasks/#{task.id}", params: {
+          task: { assigned_to: "not-an-email" }
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Assigned to is invalid" ]
+        )
+      end
+    end
+
     context "when the task parameter is missing" do
       it "returns a bad request response" do
         patch "/tasks/#{task.id}", params: {}

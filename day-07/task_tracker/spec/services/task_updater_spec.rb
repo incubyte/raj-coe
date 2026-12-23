@@ -43,6 +43,14 @@ RSpec.describe TaskUpdater do
     expect(email_client.deliveries).to be_empty
   end
 
+  it "does not notify again when the assignee differs only by case" do
+    task.update!(assigned_to: "alex@example.com")
+
+    updater.call(assigned_to: "Alex@Example.com")
+
+    expect(email_client.deliveries).to be_empty
+  end
+
   it "unassigns the task when given a blank assignee" do
     task.update!(assigned_to: "alex@example.com")
 
