@@ -96,7 +96,7 @@ RSpec.describe "Tasks API", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to include(
-        "title" => "Learn Ruby on Rails"
+        "title" => "Intentionally wrong title"
       )
     end
 
