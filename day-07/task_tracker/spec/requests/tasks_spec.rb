@@ -26,6 +26,14 @@ RSpec.describe "Tasks API", type: :request do
         "status" => "pending"
       )
     end
+
+    context "with invalid parameters" do
+      it "returns an unprocessable content response" do
+        post "/tasks", params: { task: { title: "" } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
   end
 
   describe "GET /tasks" do
@@ -64,6 +72,19 @@ RSpec.describe "Tasks API", type: :request do
       expect(response.parsed_body).to include(
         "title" => "Learn Ruby on Rails"
       )
+    end
+
+    context "when the task does not exist" do
+      it "returns a not found response" do
+        patch "/tasks/999999", params: {
+          task: { title: "Updated title" }
+        }
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Task not found" ]
+        )
+      end
     end
   end
 end

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class TasksController < ApplicationController
+  rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
+
   def index
     render json: Task.all, status: :ok
   end
@@ -11,7 +13,7 @@ class TasksController < ApplicationController
     if task.save
       render json: task, status: :created
     else
-      render json: { errors: task.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: task.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -21,7 +23,7 @@ class TasksController < ApplicationController
     if task.update(task_params)
       render json: task, status: :ok
     else
-      render json: { errors: task.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: task.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -29,5 +31,9 @@ class TasksController < ApplicationController
 
   def task_params
     params.require(:task).permit(:title, :description, :assigned_to)
+  end
+
+  def record_not_found
+    render json: { errors: [ "Task not found" ] }, status: :not_found
   end
 end
