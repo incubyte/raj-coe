@@ -31,5 +31,6 @@ RSpec.describe TaskAssignment do
 
     expect(email_client.deliveries.size).to eq(1)
     expect(email_client.deliveries.first[:to]).to eq("alex@example.com")
+    expect(task.reload.assigned_to).to eq("alex@example.com")
   end
 end
