@@ -30,6 +30,6 @@ class TasksController < ApplicationController
   private
 
   def task_params
-    params.require(:task).permit(:title, :description, :assigned_to)
+    params.expect(task: [ :title, :description, :assigned_to ])
   end
 end
