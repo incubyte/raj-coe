@@ -49,6 +49,17 @@ RSpec.describe "Tasks API", type: :request do
         )
       end
     end
+
+    context "when the task parameter is not an object" do
+      it "returns a bad request response" do
+        post "/tasks", params: { task: "Learn Rails API" }
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Missing parameter: task" ]
+        )
+      end
+    end
   end
 
   describe "GET /tasks" do
