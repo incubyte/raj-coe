@@ -43,4 +43,24 @@ RSpec.describe "Tasks API", type: :request do
       expect(response.parsed_body.size).to eq(1)
     end
   end
+
+  describe "PATCH /tasks/:id" do
+    let!(:task) do
+      Task.create!(
+        title: "Learn Rails API",
+        description: "Build a task tracker"
+      )
+    end
+
+    it "updates an existing task" do
+      patch "/tasks/#{task.id}", params: {
+        task: { title: "Learn Ruby on Rails" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include(
+        "title" => "Learn Ruby on Rails"
+      )
+    end
+  end
 end
