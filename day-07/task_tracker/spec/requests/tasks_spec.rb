@@ -86,5 +86,13 @@ RSpec.describe "Tasks API", type: :request do
         )
       end
     end
+
+    it "persists the updated task" do
+      patch "/tasks/#{task.id}", params: {
+        task: { title: "Learn Ruby on Rails" }
+      }
+
+      expect(task.reload.title).to eq("Learn Ruby on Rails")
+    end
   end
 end
