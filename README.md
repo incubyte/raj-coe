@@ -14,7 +14,8 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 | 4 | [Gilded Rose Refactoring Kata](#day-4-gilded-rose-refactoring-kata) | [day-04](day-04/) | Completed |
 | 5 | [Object-Oriented Design](#day-5-object-oriented-design) | [day-05](day-05/) | Completed |
 | 6 | [Reading and Reviewing Real Rails Code](#day-6-reading-and-reviewing-real-rails-code) | [day-06](day-06/) | Completed |
-| 7–10 | Added as the program moves forward | – | Pending |
+| 7 | [Rails API Design & CI](#day-7-rails-api-design--ci) | [day-07](day-07/) | Completed |
+| 8–10 | Added as the program moves forward | – | Pending |
 
 ## Repository structure
 
@@ -26,9 +27,12 @@ raj-coe/
 ├── day-03/
 ├── day-04/
 ├── day-05/
-└── day-06/
+├── day-06/
+│   ├── README.md
+│   └── maybe/
+└── day-07/
     ├── README.md
-    └── maybe/
+    └── task_tracker/
 ```
 
 ## Day 1: Incubyte Culture, Feedback and AI Setup
@@ -121,3 +125,27 @@ raj-coe/
 - Consider performance and security while reviewing export functionality.
 
 **Day 6 work:** [Read the Day 6 README](day-06/README.md)
+
+## Day 7: Rails API Design & CI
+
+### Goals
+
+- Understand Rails API-only applications and what they leave out.
+- Learn RESTful resource design and appropriate HTTP status codes.
+- Build a Task Tracker API with create, list and update endpoints.
+- Write request specs before implementing each endpoint.
+- Handle invalid input and missing records with consistent JSON error responses.
+- Keep controllers thin and move business logic into plain Ruby objects.
+- Understand dependency injection and the difference between fakes and mocks.
+- Implement assignment notifications using an email client and a fake client in tests.
+- Set up GitHub Actions to run RSpec and RuboCop on pushes and pull requests.
+- Intentionally introduce a failing test and verify that CI blocks the change.
+- Review the implementation and reflect on API design decisions.
+
+**Day 7 work:** [Read the Day 7 README](day-07/README.md)
+
+---
+
+## Day 8–10
+
+Added as the program moves forward.
