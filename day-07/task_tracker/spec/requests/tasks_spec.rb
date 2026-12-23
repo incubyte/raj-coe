@@ -111,5 +111,14 @@ RSpec.describe "Tasks API", type: :request do
         )
       end
     end
+
+    it "assigns a task to someone" do
+      patch "/tasks/#{task.id}", params: {
+        task: { assigned_to: "alex@example.com" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(task.reload.assigned_to).to eq("alex@example.com")
+    end
   end
 end
