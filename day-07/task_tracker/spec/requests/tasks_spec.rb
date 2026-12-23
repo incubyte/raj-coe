@@ -153,5 +153,16 @@ RSpec.describe "Tasks API", type: :request do
       expect(response).to have_http_status(:ok)
       expect(task.reload.assigned_to).to eq("alex@example.com")
     end
+
+    it "unassigns a task when given a blank assignee" do
+      task.update!(assigned_to: "alex@example.com")
+
+      patch "/tasks/#{task.id}", params: {
+        task: { assigned_to: "" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(task.reload.assigned_to).to be_nil
+    end
   end
 end
