@@ -22,5 +22,7 @@ class TaskUpdater
 
   def notify_assignee
     @email_client.deliver(to: @task.assigned_to, task: @task)
+  rescue StandardError => e
+    Rails.logger.error("Failed to notify #{@task.assigned_to} for task ##{@task.id}: #{e.message}")
   end
 end
