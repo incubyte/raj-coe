@@ -7,18 +7,20 @@ class TaskUpdater
   end
 
   def call(attributes)
-    attributes = attributes.to_h.symbolize_keys
-    assigned_to = attributes.delete(:assigned_to)
-
     return false unless @task.update(attributes)
 
-    if assigned_to.present?
-      TaskAssignment.new(
-        @task,
-        email_client: @email_client
-      ).call(assigned_to: assigned_to)
-    end
+    notify_assignee if newly_assigned?
 
     true
+  end
+
+  private
+
+  def newly_assigned?
+    @task.saved_change_to_assigned_to? && @task.assigned_to.present?
+  end
+
+  def notify_assignee
+    @email_client.deliver(to: @task.assigned_to, task: @task)
   end
 end
