@@ -134,6 +134,28 @@ RSpec.describe "Tasks API", type: :request do
       end
     end
 
+    it "updates the task status" do
+      patch "/tasks/#{task.id}", params: {
+        task: { status: "done" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(task.reload.status).to eq("done")
+    end
+
+    context "with an unknown status" do
+      it "returns an unprocessable content response" do
+        patch "/tasks/#{task.id}", params: {
+          task: { status: "archived" }
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Status is not included in the list" ]
+        )
+      end
+    end
+
     context "with an invalid assignee email" do
       it "returns an unprocessable content response" do
         patch "/tasks/#{task.id}", params: {
