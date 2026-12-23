@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class TasksController < ApplicationController
-  rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
-
   def index
     render json: Task.all, status: :ok
   end
@@ -33,9 +31,5 @@ class TasksController < ApplicationController
 
   def task_params
     params.require(:task).permit(:title, :description, :assigned_to)
-  end
-
-  def record_not_found
-    render json: { errors: [ "Task not found" ] }, status: :not_found
   end
 end
