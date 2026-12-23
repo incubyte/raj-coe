@@ -1,4 +1,14 @@
+# Omakase Ruby styling for Rails
+require:
+  - rubocop-rspec
+
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
 AllCops:
   NewCops: enable
+
+RSpec/ExampleLength:
+  Max: 10
+
+RSpec/MultipleExpectations:
+  Max: 3

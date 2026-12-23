@@ -25,4 +25,22 @@ RSpec.describe "Tasks API", type: :request do
       )
     end
   end
+
+  describe "GET /tasks" do
+    before do
+      Task.create!(
+        title: "Learn Rails API",
+        description: "Build a task tracker"
+      )
+      get "/tasks"
+    end
+
+    it "returns a successful response" do
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "returns all tasks" do
+      expect(response.parsed_body.size).to eq(1)
+    end
+  end
 end
