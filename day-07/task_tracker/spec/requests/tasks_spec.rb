@@ -154,6 +154,18 @@ RSpec.describe "Tasks API", type: :request do
       expect(task.reload.assigned_to).to eq("alex@example.com")
     end
 
+    it "notifies the assignee when a task is assigned" do
+      email_client = FakeEmailClient.new
+      allow(EmailClient).to receive(:new).and_return(email_client)
+
+      patch "/tasks/#{task.id}", params: {
+        task: { assigned_to: "alex@example.com" }
+      }
+
+      expect(email_client.deliveries.map { |delivery| delivery[:to] })
+        .to eq([ "alex@example.com" ])
+    end
+
     it "unassigns a task when given a blank assignee" do
       task.update!(assigned_to: "alex@example.com")
 
