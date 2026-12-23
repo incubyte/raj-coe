@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "rails_helper"
 
 RSpec.describe "Tasks API", type: :request do
@@ -9,15 +11,15 @@ RSpec.describe "Tasks API", type: :request do
       }
     end
 
-    before do
-      post "/tasks", params: { task: task_attributes }
-    end
-
     it "creates a task successfully" do
+      post "/tasks", params: { task: task_attributes }
+
       expect(response).to have_http_status(:created)
     end
 
     it "returns the created task details" do
+      post "/tasks", params: { task: task_attributes }
+
       expect(response.parsed_body).to include(
         "title" => "Learn Rails API",
         "description" => "Build a task tracker",
@@ -32,6 +34,7 @@ RSpec.describe "Tasks API", type: :request do
         title: "Learn Rails API",
         description: "Build a task tracker"
       )
+
       get "/tasks"
     end
 

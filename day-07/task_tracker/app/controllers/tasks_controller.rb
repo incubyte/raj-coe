@@ -2,9 +2,7 @@
 
 class TasksController < ApplicationController
   def index
-    tasks = Task.all
-
-    render json: tasks, status: :ok
+    render json: Task.all, status: :ok
   end
 
   def create
