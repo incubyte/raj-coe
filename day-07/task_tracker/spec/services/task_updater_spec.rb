@@ -61,6 +61,23 @@ RSpec.describe TaskUpdater do
     expect(email_client.deliveries).to be_empty
   end
 
+  context "when the notification fails" do
+    let(:email_client) do
+      Class.new do
+        def deliver(to:, task:)
+          raise "Email service unavailable"
+        end
+      end.new
+    end
+
+    it "still saves the assignment and reports success" do
+      result = updater.call(assigned_to: "alex@example.com")
+
+      expect(result).to be(true)
+      expect(task.reload.assigned_to).to eq("alex@example.com")
+    end
+  end
+
   context "with invalid attributes" do
     it "returns false without saving or notifying" do
       result = updater.call(title: "", assigned_to: "alex@example.com")
