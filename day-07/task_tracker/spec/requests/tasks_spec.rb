@@ -38,6 +38,17 @@ RSpec.describe "Tasks API", type: :request do
         )
       end
     end
+
+    context "when the task parameter is missing" do
+      it "returns a bad request response" do
+        post "/tasks", params: {}
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Missing parameter: task" ]
+        )
+      end
+    end
   end
 
   describe "GET /tasks" do
@@ -108,6 +119,17 @@ RSpec.describe "Tasks API", type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body).to eq(
           "errors" => [ "Title can't be blank" ]
+        )
+      end
+    end
+
+    context "when the task parameter is missing" do
+      it "returns a bad request response" do
+        patch "/tasks/#{task.id}", params: {}
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Missing parameter: task" ]
         )
       end
     end
