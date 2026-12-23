@@ -2,18 +2,6 @@
 
 require "rails_helper"
 
-class FakeEmailClient
-  attr_reader :deliveries
-
-  def initialize
-    @deliveries = []
-  end
-
-  def deliver(to:, task:)
-    deliveries << { to: to, task: task }
-  end
-end
-
 RSpec.describe TaskAssignment do
   let(:task) do
     Task.create!(
