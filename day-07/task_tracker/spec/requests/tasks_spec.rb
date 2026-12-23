@@ -94,5 +94,15 @@ RSpec.describe "Tasks API", type: :request do
 
       expect(task.reload.title).to eq("Learn Ruby on Rails")
     end
+
+    context "with invalid parameters" do
+      it "returns an unprocessable content response" do
+        patch "/tasks/#{task.id}", params: {
+          task: { title: "" }
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
   end
 end
