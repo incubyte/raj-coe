@@ -7,7 +7,7 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 ## Progress
 
 | Day | Topic | Folder | Status |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | 1 | [Incubyte culture, feedback and AI setup](#day-1-incubyte-culture-feedback-and-ai-setup) | [day-01](day-01/) | Completed |
 | 2 | [Test-Driven Development with Ruby and RSpec](#day-2-test-driven-development-with-ruby-and-rspec) | [day-02](day-02/) | Completed |
 | 3 | [Ruby Fundamentals: Scope, Blocks and Reading Code](#day-3-ruby-fundamentals--scope-blocks-and-reading-code) | [day-03](day-03/) | Completed |
@@ -15,7 +15,8 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 | 5 | [Object-Oriented Design](#day-5-object-oriented-design) | [day-05](day-05/) | Completed |
 | 6 | [Reading and Reviewing Real Rails Code](#day-6-reading-and-reviewing-real-rails-code) | [day-06](day-06/) | Completed |
 | 7 | [Rails API Design & CI](#day-7-rails-api-design--ci) | [day-07](day-07/) | Completed |
-| 8–10 | Added as the program moves forward | – | Pending |
+| 8 | [React and TypeScript](#day-8-react-and-typescript) | [day-08](day-08/) | Completed |
+| 9–10 | Added as the program moves forward | – | Pending |
 
 ## Repository structure
 
@@ -30,9 +31,12 @@ raj-coe/
 ├── day-06/
 │   ├── README.md
 │   └── maybe/
-└── day-07/
+├── day-07/
+│   ├── README.md
+│   └── task_tracker/
+└── day-08/
     ├── README.md
-    └── task_tracker/
+    └── task-list/
 ```
 
 ## Day 1: Incubyte Culture, Feedback and AI Setup
@@ -144,8 +148,25 @@ raj-coe/
 
 **Day 7 work:** [Read the Day 7 README](day-07/README.md)
 
+## Day 8: React and TypeScript
+
+### Goals
+
+- Understand the basics of React components and JSX.
+- Build reusable components and pass data using props.
+- Manage component state using `useState`.
+- Handle user interactions with event handlers.
+- Use TypeScript to define component props and application data types.
+- Build a Task List application with task creation and completion functionality.
+- Write component tests using Vitest and React Testing Library.
+- Use accessible labels and roles when testing UI elements.
+- Refactor components while keeping tests green.
+- Understand when to use `useEffect` and avoid unnecessary effects.
+
+**Day 8 work:** [Read the Day 8 README](day-08/README.md)
+
 ---
 
-## Day 8–10
+## Day 9–10
 
 Added as the program moves forward.
