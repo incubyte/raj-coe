@@ -1,11 +1,6 @@
 import { useState } from 'react'
 import TaskForm from './components/TaskForm'
-import TaskItem from './components/TaskItem'
-
-type Task = {
-  title: string
-  completed: boolean
-}
+import TaskList, { type Task } from './components/TaskList'
 
 function App() {
   const [task, setTask] = useState('')
@@ -42,16 +37,7 @@ function App() {
         onAddTask={addTask}
       />
 
-      <ul>
-        {tasks.map((task, index) => (
-          <TaskItem
-            key={index}
-            title={task.title}
-            completed={task.completed}
-            onToggle={() => toggleTask(index)}
-          />
-        ))}
-      </ul>
+      <TaskList tasks={tasks} onToggleTask={toggleTask} />
     </main>
   )
 }
