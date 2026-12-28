@@ -34,4 +34,23 @@ describe('Task List', () => {
 
     expect(screen.getByText('Learn React')).toBeInTheDocument()
   })
+
+  it('marks a task as completed', async () => {
+    const user = userEvent.setup()
+
+    render(<App />)
+
+    await user.type(screen.getByLabelText('New task'), 'Learn TypeScript')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Learn TypeScript',
+    })
+
+    expect(checkbox).not.toBeChecked()
+
+    await user.click(checkbox)
+
+    expect(checkbox).toBeChecked()
+  })
 })
