@@ -1,8 +1,13 @@
 import { useState } from 'react'
 
+type Task = {
+  title: string
+  completed: boolean
+}
+
 function App() {
   const [task, setTask] = useState('')
-  const [tasks, setTasks] = useState<string[]>([])
+  const [tasks, setTasks] = useState<Task[]>([])
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -11,8 +16,18 @@ function App() {
       return
     }
 
-    setTasks([...tasks, task])
+    setTasks([...tasks, { title: task, completed: false }])
     setTask('')
+  }
+
+  function toggleTask(index: number) {
+    setTasks(
+      tasks.map((task, taskIndex) =>
+        taskIndex === index
+          ? { ...task, completed: !task.completed }
+          : task,
+      ),
+    )
   }
 
   return (
@@ -33,7 +48,16 @@ function App() {
 
       <ul>
         {tasks.map((task, index) => (
-          <li key={index}>{task}</li>
+          <li key={index}>
+            <label>
+              <input
+                type="checkbox"
+                checked={task.completed}
+                onChange={() => toggleTask(index)}
+              />
+              {task.title}
+            </label>
+          </li>
         ))}
       </ul>
     </main>
