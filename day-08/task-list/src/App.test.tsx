@@ -53,4 +53,14 @@ describe('Task List', () => {
 
     expect(checkbox).toBeChecked()
   })
+
+  it('does not add an empty task', async () => {
+    const user = userEvent.setup()
+
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+  })
 })
