@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import TaskForm from './components/TaskForm'
 
 type Task = {
   title: string
@@ -34,17 +35,11 @@ function App() {
     <main>
       <h1>Task List</h1>
 
-      <form onSubmit={addTask}>
-        <label htmlFor="new-task">New task</label>
-        <input
-          id="new-task"
-          type="text"
-          value={task}
-          onChange={(event) => setTask(event.target.value)}
-        />
-
-        <button type="submit">Add</button>
-      </form>
+      <TaskForm
+        task={task}
+        onTaskChange={setTask}
+        onAddTask={addTask}
+      />
 
       <ul>
         {tasks.map((task, index) => (
