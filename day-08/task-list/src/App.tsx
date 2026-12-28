@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import TaskForm from './components/TaskForm'
+import TaskItem from './components/TaskItem'
 
 type Task = {
   title: string
@@ -43,16 +44,12 @@ function App() {
 
       <ul>
         {tasks.map((task, index) => (
-          <li key={index}>
-            <label>
-              <input
-                type="checkbox"
-                checked={task.completed}
-                onChange={() => toggleTask(index)}
-              />
-              {task.title}
-            </label>
-          </li>
+          <TaskItem
+            key={index}
+            title={task.title}
+            completed={task.completed}
+            onToggle={() => toggleTask(index)}
+          />
         ))}
       </ul>
     </main>
