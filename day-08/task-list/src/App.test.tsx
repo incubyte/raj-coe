@@ -10,4 +10,16 @@ describe('Task List', () => {
       screen.getByRole('heading', { name: 'Task List' })
     ).toBeInTheDocument()
   })
+
+  it('displays a task input and add button', () => {
+    render(<App />)
+
+    expect(
+      screen.getByLabelText('New task')
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('button', { name: 'Add' })
+    ).toBeInTheDocument()
+  })
 })
