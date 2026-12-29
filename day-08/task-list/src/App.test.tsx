@@ -246,6 +246,35 @@ describe('Task List', () => {
     )
   })
 
+  it('displays an error message when a task cannot be updated', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json([
+          { id: 7, title: 'Learn Rails API', status: 'pending' },
+        ]),
+      ),
+      http.patch('http://localhost:3000/tasks/7', () =>
+        HttpResponse.json(
+          { status: 500, error: 'Internal Server Error' },
+          { status: 500 },
+        ),
+      ),
+    )
+
+    renderApp()
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: 'Learn Rails API',
+    })
+    await user.click(checkbox)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not update task.',
+    )
+    expect(checkbox).not.toBeChecked()
+  })
+
   it('does not add an empty task', async () => {
     const user = userEvent.setup()
 
