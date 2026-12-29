@@ -497,6 +497,33 @@ describe('Task List', () => {
     )
   })
 
+  it('waits for one update to be saved before sending the next', async () => {
+    const user = userEvent.setup()
+    const events: string[] = []
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', async () => {
+        events.push('started')
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        events.push('finished')
+        return HttpResponse.json({})
+      }),
+    )
+
+    renderApp()
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: 'Learn React',
+    })
+    await user.click(checkbox)
+    await user.click(checkbox)
+
+    await waitFor(() => expect(events).toHaveLength(4))
+    expect(events).toEqual(['started', 'finished', 'started', 'finished'])
+  })
+
   it('displays an error message when a task cannot be updated', async () => {
     const user = userEvent.setup()
     server.use(
