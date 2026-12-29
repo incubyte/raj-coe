@@ -21,7 +21,10 @@ function App() {
   const createTaskMutation = useMutation({
     mutationFn: createTask,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
-    onError: (_error, { title }) => setTask(title),
+    onError: (_error, { title, dueDate }) => {
+      setTask(title)
+      setDueDate(dueDate)
+    },
   })
   const updateTaskStatusMutation = useMutation({
     mutationFn: updateTaskStatus,
