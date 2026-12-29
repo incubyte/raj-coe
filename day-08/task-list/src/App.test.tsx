@@ -121,6 +121,28 @@ describe('Task List', () => {
     )
   })
 
+  it('explains why a task could not be saved and keeps its title', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.post('http://localhost:3000/tasks', () =>
+        HttpResponse.json(
+          { errors: ["Title can't be blank"] },
+          { status: 422 },
+        ),
+      ),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Title can't be blank",
+    )
+    expect(screen.getByLabelText('New task')).toHaveValue('Learn React')
+  })
+
   it('marks a task as completed', async () => {
     const user = userEvent.setup()
 
