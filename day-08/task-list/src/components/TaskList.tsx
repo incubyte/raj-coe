@@ -1,14 +1,9 @@
+import type { Task } from '../api/tasks'
 import TaskItem from './TaskItem'
-
-export type Task = {
-  id: string
-  title: string
-  completed: boolean
-}
 
 type TaskListProps = {
   tasks: Task[]
-  onToggleTask: (id: string) => void
+  onToggleTask: (id: number) => void
 }
 
 function TaskList({ tasks, onToggleTask }: TaskListProps) {
@@ -18,7 +13,7 @@ function TaskList({ tasks, onToggleTask }: TaskListProps) {
         <TaskItem
           key={task.id}
           title={task.title}
-          completed={task.completed}
+          completed={task.status === 'done'}
           onToggle={() => onToggleTask(task.id)}
         />
       ))}

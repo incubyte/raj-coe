@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw/http'
 import { renderApp } from './test/renderApp'
+import { server } from './test/server'
 
 describe('Task List', () => {
   it('displays the task list heading', () => {
@@ -22,6 +24,30 @@ describe('Task List', () => {
     expect(
       screen.getByRole('button', { name: 'Add' })
     ).toBeInTheDocument()
+  })
+
+  it('displays tasks from the API', async () => {
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json([
+          {
+            id: 1,
+            title: 'Learn Rails API',
+            description: null,
+            status: 'pending',
+            assigned_to: null,
+            created_at: '2026-12-29T09:00:00.000Z',
+            updated_at: '2026-12-29T09:00:00.000Z',
+          },
+        ]),
+      ),
+    )
+
+    renderApp()
+
+    expect(
+      await screen.findByRole('checkbox', { name: 'Learn Rails API' }),
+    ).not.toBeChecked()
   })
 
   it('adds a task to the list', async () => {
