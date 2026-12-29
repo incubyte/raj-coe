@@ -7,11 +7,9 @@ export function renderApp() {
     defaultOptions: { queries: { retry: false } },
   })
 
-  render(
+  return render(
     <QueryClientProvider client={queryClient}>
       <App />
     </QueryClientProvider>,
   )
-
-  return { queryClient }
 }

@@ -123,32 +123,28 @@ describe('Task List', () => {
     )
   })
 
-  it('keeps showing the tasks when a later refresh fails', async () => {
+  it('keeps showing the tasks and displays an error when a refresh fails', async () => {
     const user = userEvent.setup()
-    let failedRefreshes = 0
     saveTasks([
       { id: 1, title: 'Learn React', status: 'pending', due_date: null },
     ])
 
-    const { queryClient } = renderApp()
+    renderApp()
 
     const checkbox = await screen.findByRole('checkbox', {
       name: 'Learn React',
     })
     server.use(
-      http.get('http://localhost:3000/tasks', () => {
-        failedRefreshes += 1
-        return HttpResponse.json({}, { status: 500 })
-      }),
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
     )
     await user.click(checkbox)
 
-    await waitFor(() => {
-      expect(failedRefreshes).toBe(1)
-      expect(queryClient.isFetching()).toBe(0)
-    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not refresh tasks.',
+    )
     expect(screen.getByText('Learn React')).toBeInTheDocument()
-    expect(screen.queryByText('Could not load tasks.')).not.toBeInTheDocument()
   })
 
   it('displays a message when there are no tasks', async () => {
