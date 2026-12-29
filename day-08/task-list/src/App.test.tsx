@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import App from './App'
+import { renderApp } from './test/renderApp'
 
 describe('Task List', () => {
   it('displays the task list heading', () => {
-    render(<App />)
+    renderApp()
 
     expect(
       screen.getByRole('heading', { name: 'Task List' })
@@ -13,7 +13,7 @@ describe('Task List', () => {
   })
 
   it('displays a task input and add button', () => {
-    render(<App />)
+    renderApp()
 
     expect(
       screen.getByLabelText('New task')
@@ -27,7 +27,7 @@ describe('Task List', () => {
   it('adds a task to the list', async () => {
     const user = userEvent.setup()
 
-    render(<App />)
+    renderApp()
 
     await user.type(screen.getByLabelText('New task'), 'Learn React')
     await user.click(screen.getByRole('button', { name: 'Add' }))
@@ -38,7 +38,7 @@ describe('Task List', () => {
   it('marks a task as completed', async () => {
     const user = userEvent.setup()
 
-    render(<App />)
+    renderApp()
 
     await user.type(screen.getByLabelText('New task'), 'Learn TypeScript')
     await user.click(screen.getByRole('button', { name: 'Add' }))
@@ -57,7 +57,7 @@ describe('Task List', () => {
   it('does not add an empty task', async () => {
     const user = userEvent.setup()
 
-    render(<App />)
+    renderApp()
 
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
