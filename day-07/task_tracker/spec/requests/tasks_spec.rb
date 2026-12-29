@@ -119,6 +119,15 @@ RSpec.describe "Tasks API", type: :request do
 
       expect(listed_titles).to eq([ "Due yesterday" ])
     end
+
+    it "leaves out completed tasks" do
+      Task.create!(title: "Not finished", due_date: "2026-12-28", status: "in_progress")
+      Task.create!(title: "Finished", due_date: "2026-12-28", status: "done")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to eq([ "Not finished" ])
+    end
   end
 
   describe "PATCH /tasks/:id" do
