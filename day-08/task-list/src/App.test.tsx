@@ -213,6 +213,39 @@ describe('Task List', () => {
     )
   })
 
+  it('returns a completed task to pending when it is unticked', async () => {
+    const user = userEvent.setup()
+    const savedRequests: unknown[] = []
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json([
+          { id: 7, title: 'Learn Rails API', status: 'done' },
+        ]),
+      ),
+      http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
+        savedRequests.push(await request.json())
+        return HttpResponse.json({
+          id: 7,
+          title: 'Learn Rails API',
+          status: 'pending',
+        })
+      }),
+    )
+
+    renderApp()
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: 'Learn Rails API',
+    })
+    expect(checkbox).toBeChecked()
+
+    await user.click(checkbox)
+
+    await waitFor(() =>
+      expect(savedRequests).toEqual([{ task: { status: 'pending' } }]),
+    )
+  })
+
   it('does not add an empty task', async () => {
     const user = userEvent.setup()
 
