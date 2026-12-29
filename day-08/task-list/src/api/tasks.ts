@@ -35,3 +35,18 @@ export async function createTask(title: string): Promise<Task> {
 
   return response.json()
 }
+
+type TaskStatusUpdate = Pick<Task, 'id' | 'status'>
+
+export async function updateTaskStatus({
+  id,
+  status,
+}: TaskStatusUpdate): Promise<Task> {
+  const response = await fetch(`http://localhost:3000/tasks/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ task: { status } }),
+  })
+
+  return response.json()
+}

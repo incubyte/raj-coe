@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError, createTask, fetchTasks, type Task } from './api/tasks'
+import {
+  ApiError,
+  createTask,
+  fetchTasks,
+  updateTaskStatus,
+  type Task,
+} from './api/tasks'
 import TaskForm from './components/TaskForm'
 import TaskList from './components/TaskList'
 
@@ -16,6 +22,10 @@ function App() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
     onError: (_error, title) => setTask(title),
   })
+  const updateTaskStatusMutation = useMutation({
+    mutationFn: updateTaskStatus,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+  })
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,15 +38,11 @@ function App() {
     setTask('')
   }
 
-  function toggleTask(id: number) {
-    queryClient.setQueryData<Task[]>(
-      ['tasks'],
-      tasks.map((task) =>
-        task.id === id
-          ? { ...task, status: task.status === 'done' ? 'pending' : 'done' }
-          : task,
-      ),
-    )
+  function toggleTask(task: Task) {
+    updateTaskStatusMutation.mutate({
+      id: task.id,
+      status: task.status === 'done' ? 'pending' : 'done',
+    })
   }
 
   return (

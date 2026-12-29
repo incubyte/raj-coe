@@ -3,7 +3,7 @@ import TaskItem from './TaskItem'
 
 type TaskListProps = {
   tasks: Task[]
-  onToggleTask: (id: number) => void
+  onToggleTask: (task: Task) => void
 }
 
 function TaskList({ tasks, onToggleTask }: TaskListProps) {
@@ -18,7 +18,7 @@ function TaskList({ tasks, onToggleTask }: TaskListProps) {
           key={task.id}
           title={task.title}
           completed={task.status === 'done'}
-          onToggle={() => onToggleTask(task.id)}
+          onToggle={() => onToggleTask(task)}
         />
       ))}
     </ul>

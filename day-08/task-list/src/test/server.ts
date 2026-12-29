@@ -25,4 +25,20 @@ export const server = setupServer(
       return HttpResponse.json(savedTask, { status: 201 })
     },
   ),
+
+  http.patch<{ id: string }, { task: Pick<Task, 'status'> }>(
+    'http://localhost:3000/tasks/:id',
+    async ({ params, request }) => {
+      const { task } = await request.json()
+      savedTasks = savedTasks.map((savedTask) =>
+        savedTask.id === Number(params.id)
+          ? { ...savedTask, ...task }
+          : savedTask,
+      )
+
+      return HttpResponse.json(
+        savedTasks.find((savedTask) => savedTask.id === Number(params.id)),
+      )
+    },
+  ),
 )

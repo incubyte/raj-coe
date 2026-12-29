@@ -175,7 +175,7 @@ describe('Task List', () => {
 
     await user.click(checkbox)
 
-    expect(checkbox).toBeChecked()
+    await waitFor(() => expect(checkbox).toBeChecked())
   })
 
   it('saves a completed task to the API', async () => {
