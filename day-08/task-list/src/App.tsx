@@ -89,7 +89,11 @@ function App() {
       ) : isLoadingError ? (
         <p role="alert">Could not load tasks.</p>
       ) : (
-        <TaskList tasks={tasks} onToggleTask={toggleTask} />
+        <TaskList
+          tasks={tasks}
+          emptyMessage={overdueOnly ? 'No overdue tasks.' : 'No tasks yet.'}
+          onToggleTask={toggleTask}
+        />
       )}
     </main>
   )

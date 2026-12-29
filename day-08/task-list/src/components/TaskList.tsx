@@ -3,12 +3,13 @@ import TaskItem from './TaskItem'
 
 type TaskListProps = {
   tasks: Task[]
+  emptyMessage: string
   onToggleTask: (task: Task) => void
 }
 
-function TaskList({ tasks, onToggleTask }: TaskListProps) {
+function TaskList({ tasks, emptyMessage, onToggleTask }: TaskListProps) {
   if (tasks.length === 0) {
-    return <p>No tasks yet.</p>
+    return <p>{emptyMessage}</p>
   }
 
   return (
