@@ -3,7 +3,7 @@
 class Task < ApplicationRecord
   enum :status, { pending: "pending", in_progress: "in_progress", done: "done" }, validate: true
 
-  scope :overdue, -> { where(due_date: ...Date.current) }
+  scope :overdue, -> { where(due_date: ...Date.current).where.not(status: :done) }
 
   normalizes :assigned_to, with: ->(value) { value.to_s.strip.downcase.presence }
 
