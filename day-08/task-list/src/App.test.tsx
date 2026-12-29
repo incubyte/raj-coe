@@ -84,6 +84,27 @@ describe('Task List', () => {
     expect(await screen.findByText('Due 31 Dec 2026')).toBeInTheDocument()
   })
 
+  it('displays only the title of a task without a due date', async () => {
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json([
+          {
+            id: 1,
+            title: 'Learn Rails API',
+            status: 'pending',
+            due_date: null,
+          },
+        ]),
+      ),
+    )
+
+    renderApp()
+
+    expect(await screen.findByRole('listitem')).toHaveTextContent(
+      /^Learn Rails API$/,
+    )
+  })
+
   it('displays an error message when the tasks cannot be loaded', async () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>

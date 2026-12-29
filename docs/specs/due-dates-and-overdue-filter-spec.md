@@ -28,7 +28,7 @@ Rails API (`day-07/task_tracker`) and the React app (`day-08/task-list`).
 ### Slice 2: React sets and shows due dates
 
 - [x] A task with a due date shows "Due 31 Dec 2026", the same in every time zone
-- [ ] A task without a due date shows no due date text
+- [x] A task without a due date shows no due date text
 - [ ] The form has an optional "Due date" field, which is sent when filled in
 - [ ] If saving fails, both the title and the due date are put back
 
