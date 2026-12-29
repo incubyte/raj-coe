@@ -353,6 +353,34 @@ describe('Task List', () => {
     expect(screen.getByLabelText('Due date')).toHaveValue('')
   })
 
+  it('keeps a newer due date when an earlier task could not be saved', async () => {
+    const user = userEvent.setup()
+    let failSave = () => {}
+    const saveFailed = new Promise<void>((resolve) => {
+      failSave = resolve
+    })
+    server.use(
+      http.post('http://localhost:3000/tasks', async () => {
+        await saveFailed
+        return HttpResponse.json(
+          { errors: ['Title is too long'] },
+          { status: 422 },
+        )
+      }),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.type(screen.getByLabelText('Due date'), '2026-12-31')
+    failSave()
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByLabelText('New task')).toHaveValue('')
+    expect(screen.getByLabelText('Due date')).toHaveValue('2026-12-31')
+  })
+
   it('displays a clear message when the API cannot be reached while saving', async () => {
     const user = userEvent.setup()
     server.use(
@@ -482,7 +510,9 @@ describe('Task List', () => {
       name: 'Learn React',
     })
     await user.click(checkbox)
+    expect(checkbox).toBeChecked()
     await user.click(checkbox)
+    expect(checkbox).not.toBeChecked()
     finishSave()
 
     await waitFor(() =>
@@ -572,6 +602,35 @@ describe('Task List', () => {
 
     expect(await screen.findByText('Pay rent')).toBeInTheDocument()
     expect(screen.queryByText('Could not update task.')).not.toBeInTheDocument()
+  })
+
+  it('displays an update error when a task is added before the update fails', async () => {
+    const user = userEvent.setup()
+    let failUpdate = () => {}
+    const updateFailed = new Promise<void>((resolve) => {
+      failUpdate = resolve
+    })
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', async () => {
+        await updateFailed
+        return HttpResponse.json({}, { status: 500 })
+      }),
+    )
+
+    renderApp()
+
+    await user.click(
+      await screen.findByRole('checkbox', { name: 'Learn React' }),
+    )
+    await user.type(screen.getByLabelText('New task'), 'Pay rent')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(await screen.findByText('Pay rent')).toBeInTheDocument()
+    failUpdate()
+
+    expect(await screen.findByText('Could not update task.')).toBeInTheDocument()
   })
 
   it('does not add an empty task', async () => {
