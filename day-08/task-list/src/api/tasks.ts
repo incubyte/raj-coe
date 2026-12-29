@@ -48,5 +48,9 @@ export async function updateTaskStatus({
     body: JSON.stringify({ task: { status } }),
   })
 
+  if (!response.ok) {
+    throw new Error(`Failed to update task: ${response.status}`)
+  }
+
   return response.json()
 }

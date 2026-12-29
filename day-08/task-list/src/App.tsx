@@ -63,6 +63,10 @@ function App() {
         </p>
       )}
 
+      {updateTaskStatusMutation.isError && (
+        <p role="alert">Could not update task.</p>
+      )}
+
       {isPending ? (
         <p>Loading tasks...</p>
       ) : isLoadingError ? (
