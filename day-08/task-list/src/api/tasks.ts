@@ -7,8 +7,18 @@ export type Task = {
 
 export class ApiError extends Error {}
 
-export async function fetchTasks(): Promise<Task[]> {
-  const response = await fetch('http://localhost:3000/tasks')
+type TaskFilter = {
+  overdueOnly: boolean
+}
+
+export async function fetchTasks({
+  overdueOnly,
+}: TaskFilter): Promise<Task[]> {
+  const response = await fetch(
+    overdueOnly
+      ? 'http://localhost:3000/tasks?overdue=true'
+      : 'http://localhost:3000/tasks',
+  )
 
   if (!response.ok) {
     throw new Error(`Failed to fetch tasks: ${response.status}`)

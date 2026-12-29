@@ -13,10 +13,11 @@ import TaskList from './components/TaskList'
 function App() {
   const [task, setTask] = useState('')
   const [dueDate, setDueDate] = useState('')
+  const [overdueOnly, setOverdueOnly] = useState(false)
   const queryClient = useQueryClient()
   const { data: tasks = [], isPending, isLoadingError } = useQuery({
-    queryKey: ['tasks'],
-    queryFn: fetchTasks,
+    queryKey: ['tasks', { overdueOnly }],
+    queryFn: () => fetchTasks({ overdueOnly }),
   })
   const createTaskMutation = useMutation({
     mutationFn: createTask,
@@ -73,6 +74,15 @@ function App() {
       {updateTaskStatusMutation.isError && (
         <p role="alert">Could not update task.</p>
       )}
+
+      <label>
+        <input
+          type="checkbox"
+          checked={overdueOnly}
+          onChange={(event) => setOverdueOnly(event.target.checked)}
+        />
+        Show overdue only
+      </label>
 
       {isPending ? (
         <p>Loading tasks...</p>
