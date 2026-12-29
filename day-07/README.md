@@ -135,3 +135,12 @@ I also noticed that `config/application.rb` still loads Action Text, Action Mail
 - Avoid unnecessary database writes and base notifications on actual state changes rather than just the incoming request parameters. These were issues identified and fixed during the code review.
 
 This exercise taught me that a working API is only the starting point. Good design also means keeping responsibilities separate, handling failures carefully and making changes safely through tests.
+
+### Branch Protection
+
+Enabled branch protection on `main` and configured the CI test check as required before merging.
+
+Verified this by opening an intentionally broken PR with a failing RSpec test. GitHub blocked the merge because the required CI checks failed.
+
+- [Failing PR #10](https://github.com/incubyte/raj-coe/pull/10)
+- Screenshot: `screenshots/fail_check.png`
