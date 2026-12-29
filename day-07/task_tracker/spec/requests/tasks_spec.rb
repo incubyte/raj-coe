@@ -166,6 +166,28 @@ RSpec.describe "Tasks API", type: :request do
       expect(task.reload.status).to eq("done")
     end
 
+    it "changes the due date" do
+      task.update!(due_date: "2026-12-31")
+
+      patch "/tasks/#{task.id}", params: {
+        task: { due_date: "2027-01-15" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("due_date" => "2027-01-15")
+    end
+
+    it "clears the due date when given a blank date" do
+      task.update!(due_date: "2026-12-31")
+
+      patch "/tasks/#{task.id}", params: {
+        task: { due_date: "" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("due_date" => nil)
+    end
+
     context "with an unknown status" do
       it "returns an unprocessable content response" do
         patch "/tasks/#{task.id}", params: {

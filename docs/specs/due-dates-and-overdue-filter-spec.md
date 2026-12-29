@@ -23,7 +23,7 @@ Rails API (`day-07/task_tracker`) and the React app (`day-08/task-list`).
 - [x] `POST /tasks` accepts `due_date` and returns it
 - [x] A task without a due date is still valid and returns `null`
 - [x] An impossible date returns 422 with `{ "errors": ["Due date is invalid"] }`
-- [ ] `PATCH /tasks/:id` can change or clear the due date
+- [x] `PATCH /tasks/:id` can change or clear the due date
 
 ### Slice 2: React sets and shows due dates
 
