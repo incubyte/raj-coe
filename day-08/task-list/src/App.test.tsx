@@ -60,6 +60,23 @@ describe('Task List', () => {
     ).not.toBeChecked()
   })
 
+  it('displays an error message when the tasks cannot be loaded', async () => {
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json(
+          { status: 500, error: 'Internal Server Error' },
+          { status: 500 },
+        ),
+      ),
+    )
+
+    renderApp()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load tasks.',
+    )
+  })
+
   it('adds a task to the list', async () => {
     const user = userEvent.setup()
 
