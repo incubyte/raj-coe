@@ -36,7 +36,7 @@ Rails API (`day-07/task_tracker`) and the React app (`day-08/task-list`).
 
 - [x] `GET /tasks?overdue=true` returns only overdue tasks
 - [ ] It leaves out tasks that are done, due today, due later or have no due date
-- [ ] Just after midnight in India, a task due the day before is already overdue
+- [x] Just after midnight in India, a task due the day before is already overdue
 - [ ] `GET /tasks` still returns every task
 
 ### Slice 4: React overdue filter
