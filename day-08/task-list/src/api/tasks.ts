@@ -4,6 +4,8 @@ export type Task = {
   status: 'pending' | 'in_progress' | 'done'
 }
 
+export class ApiError extends Error {}
+
 export async function fetchTasks(): Promise<Task[]> {
   const response = await fetch('http://localhost:3000/tasks')
 
@@ -23,7 +25,12 @@ export async function createTask(title: string): Promise<Task> {
 
   if (!response.ok) {
     const { errors }: { errors?: string[] } = await response.json()
-    throw new Error(errors?.join(', ') ?? 'Could not save task.')
+
+    if (errors) {
+      throw new ApiError(errors.join(', '))
+    }
+
+    throw new Error(`Failed to save task: ${response.status}`)
   }
 
   return response.json()

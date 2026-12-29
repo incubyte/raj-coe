@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTask, fetchTasks, type Task } from './api/tasks'
+import { ApiError, createTask, fetchTasks, type Task } from './api/tasks'
 import TaskForm from './components/TaskForm'
 import TaskList from './components/TaskList'
 
@@ -50,7 +50,11 @@ function App() {
       />
 
       {createTaskMutation.isError && (
-        <p role="alert">{createTaskMutation.error.message}</p>
+        <p role="alert">
+          {createTaskMutation.error instanceof ApiError
+            ? createTaskMutation.error.message
+            : 'Could not save task.'}
+        </p>
       )}
 
       {isPending ? (
