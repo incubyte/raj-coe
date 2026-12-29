@@ -7,7 +7,7 @@ import TaskList from './components/TaskList'
 function App() {
   const [task, setTask] = useState('')
   const queryClient = useQueryClient()
-  const { data: tasks = [], isPending } = useQuery({
+  const { data: tasks = [], isPending, isLoadingError } = useQuery({
     queryKey: ['tasks'],
     queryFn: fetchTasks,
   })
@@ -49,6 +49,8 @@ function App() {
 
       {isPending ? (
         <p>Loading tasks...</p>
+      ) : isLoadingError ? (
+        <p role="alert">Could not load tasks.</p>
       ) : (
         <TaskList tasks={tasks} onToggleTask={toggleTask} />
       )}

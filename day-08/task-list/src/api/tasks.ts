@@ -6,5 +6,10 @@ export type Task = {
 
 export async function fetchTasks(): Promise<Task[]> {
   const response = await fetch('http://localhost:3000/tasks')
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch tasks: ${response.status}`)
+  }
+
   return response.json()
 }
