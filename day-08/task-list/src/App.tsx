@@ -11,9 +11,10 @@ import TaskForm from './components/TaskForm'
 import TaskList from './components/TaskList'
 import './App.css'
 
+const EMPTY_TASK = { title: '', dueDate: '' }
+
 function App() {
-  const [task, setTask] = useState('')
-  const [dueDate, setDueDate] = useState('')
+  const [newTask, setNewTask] = useState(EMPTY_TASK)
   const [overdueOnly, setOverdueOnly] = useState(false)
   const queryClient = useQueryClient()
   const { data: tasks = [], isPending, isLoadingError } = useQuery({
@@ -23,9 +24,10 @@ function App() {
   const createTaskMutation = useMutation({
     mutationFn: createTask,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
-    onError: (_error, { title, dueDate }) => {
-      setTask(title)
-      setDueDate(dueDate)
+    onError: (_error, unsavedTask) => {
+      setNewTask((current) =>
+        current.title === '' && current.dueDate === '' ? unsavedTask : current,
+      )
     },
   })
   const updateTaskStatusMutation = useMutation({
@@ -36,13 +38,12 @@ function App() {
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (task.trim() === '') {
+    if (newTask.title.trim() === '') {
       return
     }
 
-    createTaskMutation.mutate({ title: task, dueDate })
-    setTask('')
-    setDueDate('')
+    createTaskMutation.mutate(newTask)
+    setNewTask(EMPTY_TASK)
   }
 
   function toggleTask(task: Task) {
@@ -57,10 +58,10 @@ function App() {
       <h1>Task List</h1>
 
       <TaskForm
-        task={task}
-        dueDate={dueDate}
-        onTaskChange={setTask}
-        onDueDateChange={setDueDate}
+        task={newTask.title}
+        dueDate={newTask.dueDate}
+        onTaskChange={(title) => setNewTask({ ...newTask, title })}
+        onDueDateChange={(dueDate) => setNewTask({ ...newTask, dueDate })}
         onAddTask={addTask}
       />
 
