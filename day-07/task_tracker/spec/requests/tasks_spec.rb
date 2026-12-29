@@ -104,6 +104,23 @@ RSpec.describe "Tasks API", type: :request do
     end
   end
 
+  describe "GET /tasks?overdue=true" do
+    let(:listed_titles) { response.parsed_body.pluck("title") }
+
+    before { travel_to Time.utc(2026, 12, 29, 6, 30) }
+
+    after { travel_back }
+
+    it "lists tasks that were due before today" do
+      Task.create!(title: "Due yesterday", due_date: "2026-12-28")
+      Task.create!(title: "Due today", due_date: "2026-12-29")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to eq([ "Due yesterday" ])
+    end
+  end
+
   describe "PATCH /tasks/:id" do
     let!(:task) do
       Task.create!(
