@@ -77,6 +77,12 @@ describe('Task List', () => {
     )
   })
 
+  it('displays a message when there are no tasks', async () => {
+    renderApp()
+
+    expect(await screen.findByText('No tasks yet.')).toBeInTheDocument()
+  })
+
   it('adds a task to the list', async () => {
     const user = userEvent.setup()
 
