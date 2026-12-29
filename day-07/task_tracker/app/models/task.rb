@@ -7,4 +7,13 @@ class Task < ApplicationRecord
 
   validates :title, presence: true
   validates :assigned_to, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_nil: true
+  validate :due_date_is_a_real_date
+
+  private
+
+  def due_date_is_a_real_date
+    return if due_date_before_type_cast.blank? || due_date.is_a?(Date)
+
+    errors.add(:due_date, :invalid)
+  end
 end
