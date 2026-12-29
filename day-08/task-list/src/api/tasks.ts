@@ -54,7 +54,7 @@ export async function createTask({ title, dueDate }: NewTask): Promise<Task> {
   return response.json()
 }
 
-type TaskStatusUpdate = Pick<Task, 'id' | 'status'>
+export type TaskStatusUpdate = Pick<Task, 'id' | 'status'>
 
 export async function updateTaskStatus({
   id,

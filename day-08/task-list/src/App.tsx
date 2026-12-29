@@ -1,11 +1,17 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import {
   ApiError,
   createTask,
   fetchTasks,
   updateTaskStatus,
   type Task,
+  type TaskStatusUpdate,
 } from './api/tasks'
 import TaskForm from './components/TaskForm'
 import TaskList from './components/TaskList'
@@ -31,9 +37,19 @@ function App() {
     },
   })
   const updateTaskStatusMutation = useMutation({
+    mutationKey: ['updateTaskStatus'],
     mutationFn: updateTaskStatus,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
   })
+
+  const pendingUpdates = useMutationState({
+    filters: { mutationKey: ['updateTaskStatus'], status: 'pending' },
+    select: (mutation) => mutation.state.variables as TaskStatusUpdate,
+  })
+  const displayedTasks = tasks.map((task) => ({
+    ...task,
+    ...pendingUpdates.findLast((update) => update.id === task.id),
+  }))
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -92,7 +108,7 @@ function App() {
         <p role="alert">Could not load tasks.</p>
       ) : (
         <TaskList
-          tasks={tasks}
+          tasks={displayedTasks}
           emptyMessage={overdueOnly ? 'No overdue tasks.' : 'No tasks yet.'}
           onToggleTask={toggleTask}
         />
