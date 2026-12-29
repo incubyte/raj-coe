@@ -19,6 +19,7 @@ export const server = setupServer(
         id: savedTasks.length + 1,
         title: task.title,
         status: 'pending',
+        due_date: null,
       }
       savedTasks = [...savedTasks, savedTask]
 

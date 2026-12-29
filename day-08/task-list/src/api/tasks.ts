@@ -2,6 +2,7 @@ export type Task = {
   id: number
   title: string
   status: 'pending' | 'in_progress' | 'done'
+  due_date: string | null
 }
 
 export class ApiError extends Error {}

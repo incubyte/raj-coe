@@ -18,6 +18,7 @@ function TaskList({ tasks, onToggleTask }: TaskListProps) {
           key={task.id}
           title={task.title}
           completed={task.status === 'done'}
+          dueDate={task.due_date}
           onToggle={() => onToggleTask(task)}
         />
       ))}
