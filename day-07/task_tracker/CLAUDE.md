@@ -18,6 +18,8 @@
 - Commit messages start with a lowercase type that matches the work, such as
   `test:`, `feat:`, `fix:` or `refactor:`, with no scope.
   Example: `feat: add due date to tasks`.
+- Commit each TDD cycle in two steps: the failing test as `test:`, then the code
+  that makes it pass as `feat:` or `fix:`.
 
 ## Commands
 
