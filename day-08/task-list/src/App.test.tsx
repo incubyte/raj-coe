@@ -328,6 +328,35 @@ describe('Task List', () => {
     expect(screen.getByLabelText('Due date')).toHaveValue('2026-12-31')
   })
 
+  it('keeps a newer task being typed when an earlier one could not be saved', async () => {
+    const user = userEvent.setup()
+    let failSave = () => {}
+    const saveFailed = new Promise<void>((resolve) => {
+      failSave = resolve
+    })
+    server.use(
+      http.post('http://localhost:3000/tasks', async () => {
+        await saveFailed
+        return HttpResponse.json(
+          { errors: ['Title is too long'] },
+          { status: 422 },
+        )
+      }),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.type(screen.getByLabelText('Due date'), '2026-12-31')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.type(screen.getByLabelText('New task'), 'Pay rent')
+    failSave()
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByLabelText('New task')).toHaveValue('Pay rent')
+    expect(screen.getByLabelText('Due date')).toHaveValue('')
+  })
+
   it('displays a clear message when the API cannot be reached while saving', async () => {
     const user = userEvent.setup()
     server.use(
