@@ -13,14 +13,21 @@ function App() {
       return
     }
 
-    setTasks([...tasks, { title: task, completed: false }])
+    setTasks([
+      ...tasks,
+      {
+        id: crypto.randomUUID(),
+        title: task,
+        completed: false,
+      },
+    ])
     setTask('')
   }
 
-  function toggleTask(index: number) {
+  function toggleTask(id: string) {
     setTasks(
-      tasks.map((task, taskIndex) =>
-        taskIndex === index
+      tasks.map((task) =>
+        task.id === id
           ? { ...task, completed: !task.completed }
           : task,
       ),

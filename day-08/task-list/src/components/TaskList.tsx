@@ -1,24 +1,25 @@
 import TaskItem from './TaskItem'
 
 export type Task = {
+  id: string
   title: string
   completed: boolean
 }
 
 type TaskListProps = {
   tasks: Task[]
-  onToggleTask: (index: number) => void
+  onToggleTask: (id: string) => void
 }
 
 function TaskList({ tasks, onToggleTask }: TaskListProps) {
   return (
     <ul>
-      {tasks.map((task, index) => (
+      {tasks.map((task) => (
         <TaskItem
-          key={index}
+          key={task.id}
           title={task.title}
           completed={task.completed}
-          onToggle={() => onToggleTask(index)}
+          onToggle={() => onToggleTask(task.id)}
         />
       ))}
     </ul>
