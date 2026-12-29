@@ -14,6 +14,7 @@ function App() {
   const createTaskMutation = useMutation({
     mutationFn: createTask,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+    onError: (_error, title) => setTask(title),
   })
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
@@ -47,6 +48,10 @@ function App() {
         onTaskChange={setTask}
         onAddTask={addTask}
       />
+
+      {createTaskMutation.isError && (
+        <p role="alert">{createTaskMutation.error.message}</p>
+      )}
 
       {isPending ? (
         <p>Loading tasks...</p>

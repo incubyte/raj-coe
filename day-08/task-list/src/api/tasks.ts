@@ -21,5 +21,10 @@ export async function createTask(title: string): Promise<Task> {
     body: JSON.stringify({ task: { title } }),
   })
 
+  if (!response.ok) {
+    const { errors }: { errors?: string[] } = await response.json()
+    throw new Error(errors?.join(', ') ?? 'Could not save task.')
+  }
+
   return response.json()
 }
