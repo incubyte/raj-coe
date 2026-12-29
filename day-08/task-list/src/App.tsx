@@ -64,6 +64,10 @@ function App() {
       return
     }
 
+    if (updateTaskStatusMutation.isError) {
+      updateTaskStatusMutation.reset()
+    }
+
     createTaskMutation.mutate(newTask)
     setNewTask(EMPTY_TASK)
   }
