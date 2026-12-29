@@ -139,6 +139,19 @@ describe('Task List', () => {
     expect(await screen.findByText('Learn React')).toBeInTheDocument()
   })
 
+  it('adds a task with a due date', async () => {
+    const user = userEvent.setup()
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.type(screen.getByLabelText('Due date'), '2026-12-31')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByText('Due 31 Dec 2026')).toBeInTheDocument()
+    expect(screen.getByLabelText('Due date')).toHaveValue('')
+  })
+
   it('saves a new task to the API', async () => {
     const user = userEvent.setup()
     const savedRequests: unknown[] = []

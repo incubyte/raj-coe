@@ -11,7 +11,7 @@ export function clearSavedTasks() {
 export const server = setupServer(
   http.get('http://localhost:3000/tasks', () => HttpResponse.json(savedTasks)),
 
-  http.post<never, { task: { title: string } }>(
+  http.post<never, { task: { title: string; due_date?: string } }>(
     'http://localhost:3000/tasks',
     async ({ request }) => {
       const { task } = await request.json()
@@ -19,7 +19,7 @@ export const server = setupServer(
         id: savedTasks.length + 1,
         title: task.title,
         status: 'pending',
-        due_date: null,
+        due_date: task.due_date ?? null,
       }
       savedTasks = [...savedTasks, savedTask]
 
