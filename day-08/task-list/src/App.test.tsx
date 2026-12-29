@@ -462,6 +462,41 @@ describe('Task List', () => {
     )
   })
 
+  it('returns a task to pending when it is clicked twice quickly', async () => {
+    const user = userEvent.setup()
+    const savedRequests: unknown[] = []
+    let finishSave = () => {}
+    const saveFinished = new Promise<void>((resolve) => {
+      finishSave = resolve
+    })
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
+        savedRequests.push(await request.json())
+        await saveFinished
+        return HttpResponse.json({})
+      }),
+    )
+
+    renderApp()
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: 'Learn React',
+    })
+    await user.click(checkbox)
+    await user.click(checkbox)
+    finishSave()
+
+    await waitFor(() =>
+      expect(savedRequests).toEqual([
+        { task: { status: 'done' } },
+        { task: { status: 'pending' } },
+      ]),
+    )
+  })
+
   it('displays an error message when a task cannot be updated', async () => {
     const user = userEvent.setup()
     server.use(
