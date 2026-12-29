@@ -48,10 +48,12 @@ Tests focus on accessible roles and labels rather than implementation details.
 
 ## Reflection
 
-React components make it easier to split a UI into smaller pieces with their own responsibilities.
+React components felt familiar because they serve a similar purpose to Rails partials. Both help break a large UI into smaller, reusable pieces, making the code easier to understand and maintain.
 
-Unlike Rails views, React components can manage local state and update the UI without reloading the page.
+One difference I noticed was how the UI gets updated. In Rails, views are generally rendered on the server, while React components can manage their own state and update the UI without reloading the page.
 
-I also learned that not every state change needs `useEffect`. Direct user interactions can be handled through event handlers.
+Passing data and functions through props was also new to me. It helped me understand how parent and child components communicate.
 
-TDD helped me build each behaviour incrementally and refactor without breaking existing functionality.
+I also learned that not every state change needs `useEffect`. User interactions like adding or completing a task can be handled directly through event handlers.
+
+TDD helped me build each behaviour step by step, catch issues early and refactor the components while keeping the tests green.
