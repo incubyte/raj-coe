@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   screen,
   waitFor,
@@ -62,6 +62,26 @@ describe('Task List', () => {
     expect(
       await screen.findByRole('checkbox', { name: 'Learn Rails API' }),
     ).not.toBeChecked()
+  })
+
+  it('displays the same due date in every time zone', async () => {
+    vi.stubEnv('TZ', 'America/New_York')
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json([
+          {
+            id: 1,
+            title: 'Learn Rails API',
+            status: 'pending',
+            due_date: '2026-12-31',
+          },
+        ]),
+      ),
+    )
+
+    renderApp()
+
+    expect(await screen.findByText('Due 31 Dec 2026')).toBeInTheDocument()
   })
 
   it('displays an error message when the tasks cannot be loaded', async () => {
