@@ -178,6 +178,41 @@ describe('Task List', () => {
     expect(checkbox).toBeChecked()
   })
 
+  it('saves a completed task to the API', async () => {
+    const user = userEvent.setup()
+    const savedRequests: unknown[] = []
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json([
+          { id: 7, title: 'Learn Rails API', status: 'pending' },
+        ]),
+      ),
+      http.patch(
+        'http://localhost:3000/tasks/:id',
+        async ({ params, request }) => {
+          savedRequests.push({ id: params.id, body: await request.json() })
+          return HttpResponse.json({
+            id: 7,
+            title: 'Learn Rails API',
+            status: 'done',
+          })
+        },
+      ),
+    )
+
+    renderApp()
+
+    await user.click(
+      await screen.findByRole('checkbox', { name: 'Learn Rails API' }),
+    )
+
+    await waitFor(() =>
+      expect(savedRequests).toEqual([
+        { id: '7', body: { task: { status: 'done' } } },
+      ]),
+    )
+  })
+
   it('does not add an empty task', async () => {
     const user = userEvent.setup()
 
