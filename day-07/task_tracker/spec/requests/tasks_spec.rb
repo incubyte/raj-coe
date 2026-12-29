@@ -34,6 +34,13 @@ RSpec.describe "Tasks API", type: :request do
       expect(response.parsed_body).to include("due_date" => "2026-12-31")
     end
 
+    it "creates a task without a due date" do
+      post "/tasks", params: { task: task_attributes }
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("due_date" => nil)
+    end
+
     context "with invalid parameters" do
       it "returns an unprocessable content response" do
         post "/tasks", params: { task: { title: "" } }
