@@ -13,3 +13,13 @@ export async function fetchTasks(): Promise<Task[]> {
 
   return response.json()
 }
+
+export async function createTask(title: string): Promise<Task> {
+  const response = await fetch('http://localhost:3000/tasks', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ task: { title } }),
+  })
+
+  return response.json()
+}

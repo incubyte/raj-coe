@@ -95,7 +95,7 @@ describe('Task List', () => {
     await user.type(screen.getByLabelText('New task'), 'Learn React')
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
-    expect(screen.getByText('Learn React')).toBeInTheDocument()
+    expect(await screen.findByText('Learn React')).toBeInTheDocument()
   })
 
   it('saves a new task to the API', async () => {
@@ -129,7 +129,7 @@ describe('Task List', () => {
     await user.type(screen.getByLabelText('New task'), 'Learn TypeScript')
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
-    const checkbox = screen.getByRole('checkbox', {
+    const checkbox = await screen.findByRole('checkbox', {
       name: 'Learn TypeScript',
     })
 
@@ -146,7 +146,10 @@ describe('Task List', () => {
     renderApp()
 
     await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
 
-    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+    expect(await screen.findByText('Learn React')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 })

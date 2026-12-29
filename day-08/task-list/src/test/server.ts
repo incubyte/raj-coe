@@ -1,6 +1,28 @@
 import { http, HttpResponse } from 'msw/http'
 import { setupServer } from 'msw/node'
+import type { Task } from '../api/tasks'
+
+let savedTasks: Task[] = []
+
+export function clearSavedTasks() {
+  savedTasks = []
+}
 
 export const server = setupServer(
-  http.get('http://localhost:3000/tasks', () => HttpResponse.json([])),
+  http.get('http://localhost:3000/tasks', () => HttpResponse.json(savedTasks)),
+
+  http.post<never, { task: { title: string } }>(
+    'http://localhost:3000/tasks',
+    async ({ request }) => {
+      const { task } = await request.json()
+      const savedTask: Task = {
+        id: savedTasks.length + 1,
+        title: task.title,
+        status: 'pending',
+      }
+      savedTasks = [...savedTasks, savedTask]
+
+      return HttpResponse.json(savedTask, { status: 201 })
+    },
+  ),
 )
