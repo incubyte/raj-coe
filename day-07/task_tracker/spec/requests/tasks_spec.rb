@@ -112,6 +112,15 @@ RSpec.describe "Tasks API", type: :request do
       expect(response.parsed_body.pluck("title"))
         .to contain_exactly("Learn Rails API", "Overdue", "Finished")
     end
+
+    it "includes the due date of each task" do
+      Task.create!(title: "Pay rent", due_date: "2026-12-31")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title", "due_date"))
+        .to contain_exactly([ "Learn Rails API", nil ], [ "Pay rent", "2026-12-31" ])
+    end
   end
 
   describe "GET /tasks?overdue=true" do
@@ -163,6 +172,28 @@ RSpec.describe "Tasks API", type: :request do
       get "/tasks", params: { overdue: true }
 
       expect(listed_titles).to be_empty
+    end
+  end
+
+  describe "requests from the React app" do
+    let(:react_origin) { "http://localhost:5173" }
+
+    it "lets the browser read the tasks" do
+      get "/tasks", headers: { "Origin" => react_origin }
+
+      expect(response.headers["Access-Control-Allow-Origin"]).to eq(react_origin)
+    end
+
+    it "lets the browser update a task with JSON" do
+      process :options, "/tasks/1", headers: {
+        "Origin" => react_origin,
+        "Access-Control-Request-Method" => "PATCH",
+        "Access-Control-Request-Headers" => "content-type"
+      }
+
+      expect(response.headers["Access-Control-Allow-Origin"]).to eq(react_origin)
+      expect(response.headers["Access-Control-Allow-Methods"]).to include("PATCH")
+      expect(response.headers["Access-Control-Allow-Headers"]).to match(/content-type/i)
     end
   end
 
@@ -248,6 +279,20 @@ RSpec.describe "Tasks API", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to include("due_date" => nil)
+    end
+
+    it "rejects a due date that does not exist and keeps the saved one" do
+      task.update!(due_date: "2026-12-31")
+
+      patch "/tasks/#{task.id}", params: {
+        task: { due_date: "2026-02-30" }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to eq(
+        "errors" => [ "Due date is invalid" ]
+      )
+      expect(task.reload.due_date).to eq(Date.new(2026, 12, 31))
     end
 
     context "with an unknown status" do
