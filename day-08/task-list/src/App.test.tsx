@@ -49,6 +49,7 @@ describe('Task List', () => {
             title: 'Learn Rails API',
             description: null,
             status: 'pending',
+            due_date: null,
             assigned_to: null,
             created_at: '2026-12-29T09:00:00.000Z',
             updated_at: '2026-12-29T09:00:00.000Z',
@@ -120,6 +121,34 @@ describe('Task List', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not load tasks.',
     )
+  })
+
+  it('keeps showing the tasks when a later refresh fails', async () => {
+    const user = userEvent.setup()
+    let failedRefreshes = 0
+    saveTasks([
+      { id: 1, title: 'Learn React', status: 'pending', due_date: null },
+    ])
+
+    const { queryClient } = renderApp()
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: 'Learn React',
+    })
+    server.use(
+      http.get('http://localhost:3000/tasks', () => {
+        failedRefreshes += 1
+        return HttpResponse.json({}, { status: 500 })
+      }),
+    )
+    await user.click(checkbox)
+
+    await waitFor(() => {
+      expect(failedRefreshes).toBe(1)
+      expect(queryClient.isFetching()).toBe(0)
+    })
+    expect(screen.getByText('Learn React')).toBeInTheDocument()
+    expect(screen.queryByText('Could not load tasks.')).not.toBeInTheDocument()
   })
 
   it('displays a message when there are no tasks', async () => {
@@ -196,6 +225,21 @@ describe('Task List', () => {
     expect(screen.getByText('Book dentist')).toBeInTheDocument()
   })
 
+  it('shows a new overdue task while the overdue filter is ticked', async () => {
+    const user = userEvent.setup()
+
+    renderApp()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Show overdue only' }))
+    expect(await screen.findByText('No overdue tasks.')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('New task'), 'Pay rent')
+    await user.type(screen.getByLabelText('Due date'), '2026-12-01')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByText('Pay rent')).toBeInTheDocument()
+  })
+
   it('adds a task to the list', async () => {
     const user = userEvent.setup()
 
@@ -205,6 +249,7 @@ describe('Task List', () => {
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
     expect(await screen.findByText('Learn React')).toBeInTheDocument()
+    expect(screen.getByLabelText('New task')).toHaveValue('')
   })
 
   it('adds a task with a due date', async () => {
@@ -227,7 +272,7 @@ describe('Task List', () => {
       http.post('http://localhost:3000/tasks', async ({ request }) => {
         savedRequests.push(await request.json())
         return HttpResponse.json(
-          { id: 1, title: 'Learn React', status: 'pending' },
+          { id: 1, title: 'Learn React', status: 'pending', due_date: null },
           { status: 201 },
         )
       }),
@@ -324,7 +369,7 @@ describe('Task List', () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'pending' },
+          { id: 7, title: 'Learn Rails API', status: 'pending', due_date: null },
         ]),
       ),
       http.patch(
@@ -335,6 +380,7 @@ describe('Task List', () => {
             id: 7,
             title: 'Learn Rails API',
             status: 'done',
+            due_date: null,
           })
         },
       ),
@@ -359,7 +405,7 @@ describe('Task List', () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'done' },
+          { id: 7, title: 'Learn Rails API', status: 'done', due_date: null },
         ]),
       ),
       http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
@@ -368,6 +414,7 @@ describe('Task List', () => {
           id: 7,
           title: 'Learn Rails API',
           status: 'pending',
+          due_date: null,
         })
       }),
     )
@@ -391,7 +438,7 @@ describe('Task List', () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'pending' },
+          { id: 7, title: 'Learn Rails API', status: 'pending', due_date: null },
         ]),
       ),
       http.patch('http://localhost:3000/tasks/7', () =>
