@@ -145,6 +145,19 @@ describe('Task List', () => {
     expect(screen.queryByText('Learn React')).not.toBeInTheDocument()
   })
 
+  it('displays a message when no tasks are overdue', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 1, title: 'Learn React', status: 'pending', due_date: null },
+    ])
+
+    renderApp()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Show overdue only' }))
+
+    expect(await screen.findByText('No overdue tasks.')).toBeInTheDocument()
+  })
+
   it('adds a task to the list', async () => {
     const user = userEvent.setup()
 
