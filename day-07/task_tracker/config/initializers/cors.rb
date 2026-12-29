@@ -10,7 +10,7 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     origins "http://localhost:5173"
 
     resource "/tasks*",
-      headers: ["Content-Type"],
+      headers: [ "Content-Type" ],
       methods: %i[get post patch options head]
   end
 end
