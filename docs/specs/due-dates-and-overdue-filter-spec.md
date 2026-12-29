@@ -41,10 +41,10 @@ Rails API (`day-07/task_tracker`) and the React app (`day-08/task-list`).
 
 ### Slice 4: React overdue filter
 
-- [ ] Ticking "Show overdue only" shows the overdue tasks Rails returns
-- [ ] Unticking it shows every task
-- [ ] With no overdue tasks, it says "No overdue tasks."
-- [ ] Completing a task while filtered removes it from the list
+- [x] Ticking "Show overdue only" shows the overdue tasks Rails returns
+- [x] Unticking it shows every task
+- [x] With no overdue tasks, it says "No overdue tasks."
+- [x] Completing a task while filtered removes it from the list
 
 ## Out of scope
 

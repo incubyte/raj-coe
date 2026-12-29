@@ -158,6 +158,44 @@ describe('Task List', () => {
     expect(await screen.findByText('No overdue tasks.')).toBeInTheDocument()
   })
 
+  it('shows every task again when the overdue filter is unticked', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
+      { id: 2, title: 'Learn React', status: 'pending', due_date: null },
+    ])
+
+    renderApp()
+
+    const filter = screen.getByRole('checkbox', { name: 'Show overdue only' })
+    await user.click(filter)
+    expect(await screen.findByText('Pay rent')).toBeInTheDocument()
+    expect(screen.queryByText('Learn React')).not.toBeInTheDocument()
+
+    await user.click(filter)
+
+    expect(await screen.findByText('Learn React')).toBeInTheDocument()
+    expect(screen.getByText('Pay rent')).toBeInTheDocument()
+  })
+
+  it('removes a completed task from the overdue list', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
+      { id: 2, title: 'Book dentist', status: 'pending', due_date: '2026-12-02' },
+    ])
+
+    renderApp()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Show overdue only' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Pay rent' }))
+
+    await waitFor(() =>
+      expect(screen.queryByText('Pay rent')).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText('Book dentist')).toBeInTheDocument()
+  })
+
   it('adds a task to the list', async () => {
     const user = userEvent.setup()
 
