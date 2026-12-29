@@ -7,6 +7,10 @@ type TaskListProps = {
 }
 
 function TaskList({ tasks, onToggleTask }: TaskListProps) {
+  if (tasks.length === 0) {
+    return <p>No tasks yet.</p>
+  }
+
   return (
     <ul>
       {tasks.map((task) => (
