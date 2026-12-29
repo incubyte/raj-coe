@@ -549,6 +549,31 @@ describe('Task List', () => {
     expect(checkbox).not.toBeChecked()
   })
 
+  it('clears an old update error when a task is added', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    )
+
+    renderApp()
+
+    await user.click(
+      await screen.findByRole('checkbox', { name: 'Learn React' }),
+    )
+    expect(await screen.findByText('Could not update task.')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('New task'), 'Pay rent')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByText('Pay rent')).toBeInTheDocument()
+    expect(screen.queryByText('Could not update task.')).not.toBeInTheDocument()
+  })
+
   it('does not add an empty task', async () => {
     const user = userEvent.setup()
 
