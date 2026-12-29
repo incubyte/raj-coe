@@ -102,6 +102,16 @@ RSpec.describe "Tasks API", type: :request do
     it "returns all tasks" do
       expect(response.parsed_body.size).to eq(1)
     end
+
+    it "returns overdue and completed tasks together with the rest" do
+      Task.create!(title: "Overdue", due_date: "2020-01-01")
+      Task.create!(title: "Finished", status: "done")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title"))
+        .to contain_exactly("Learn Rails API", "Overdue", "Finished")
+    end
   end
 
   describe "GET /tasks?overdue=true" do
@@ -137,6 +147,22 @@ RSpec.describe "Tasks API", type: :request do
       get "/tasks", params: { overdue: true }
 
       expect(listed_titles).to eq([ "Due on the 29th" ])
+    end
+
+    it "leaves out tasks that are due later" do
+      Task.create!(title: "Due tomorrow", due_date: "2026-12-30")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to be_empty
+    end
+
+    it "leaves out tasks without a due date" do
+      Task.create!(title: "No due date")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to be_empty
     end
   end
 
