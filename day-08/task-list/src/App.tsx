@@ -12,6 +12,7 @@ import TaskList from './components/TaskList'
 
 function App() {
   const [task, setTask] = useState('')
+  const [dueDate, setDueDate] = useState('')
   const queryClient = useQueryClient()
   const { data: tasks = [], isPending, isLoadingError } = useQuery({
     queryKey: ['tasks'],
@@ -20,7 +21,7 @@ function App() {
   const createTaskMutation = useMutation({
     mutationFn: createTask,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
-    onError: (_error, title) => setTask(title),
+    onError: (_error, { title }) => setTask(title),
   })
   const updateTaskStatusMutation = useMutation({
     mutationFn: updateTaskStatus,
@@ -34,8 +35,9 @@ function App() {
       return
     }
 
-    createTaskMutation.mutate(task)
+    createTaskMutation.mutate({ title: task, dueDate })
     setTask('')
+    setDueDate('')
   }
 
   function toggleTask(task: Task) {
@@ -51,7 +53,9 @@ function App() {
 
       <TaskForm
         task={task}
+        dueDate={dueDate}
         onTaskChange={setTask}
+        onDueDateChange={setDueDate}
         onAddTask={addTask}
       />
 

@@ -17,11 +17,18 @@ export async function fetchTasks(): Promise<Task[]> {
   return response.json()
 }
 
-export async function createTask(title: string): Promise<Task> {
+type NewTask = {
+  title: string
+  dueDate: string
+}
+
+export async function createTask({ title, dueDate }: NewTask): Promise<Task> {
   const response = await fetch('http://localhost:3000/tasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ task: { title } }),
+    body: JSON.stringify({
+      task: { title, due_date: dueDate || undefined },
+    }),
   })
 
   if (!response.ok) {

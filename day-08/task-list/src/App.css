@@ -22,7 +22,8 @@ form {
   margin-bottom: 24px;
 }
 
-input[type='text'] {
+input[type='text'],
+input[type='date'] {
   padding: 10px;
   font-size: 16px;
 }
