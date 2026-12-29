@@ -7,7 +7,7 @@ import {
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { renderApp } from './test/renderApp'
-import { server } from './test/server'
+import { saveTasks, server } from './test/server'
 
 describe('Task List', () => {
   it('displays the task list heading', () => {
@@ -126,6 +126,23 @@ describe('Task List', () => {
     renderApp()
 
     expect(await screen.findByText('No tasks yet.')).toBeInTheDocument()
+  })
+
+  it('shows only overdue tasks when the overdue filter is ticked', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
+      { id: 2, title: 'Learn React', status: 'pending', due_date: null },
+    ])
+
+    renderApp()
+
+    expect(await screen.findByText('Learn React')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Show overdue only' }))
+
+    expect(await screen.findByText('Pay rent')).toBeInTheDocument()
+    expect(screen.queryByText('Learn React')).not.toBeInTheDocument()
   })
 
   it('adds a task to the list', async () => {
