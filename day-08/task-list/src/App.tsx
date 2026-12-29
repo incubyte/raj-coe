@@ -38,6 +38,7 @@ function App() {
   })
   const updateTaskStatusMutation = useMutation({
     mutationKey: ['updateTaskStatus'],
+    scope: { id: 'updateTaskStatus' },
     mutationFn: updateTaskStatus,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
   })
