@@ -143,6 +143,22 @@ describe('Task List', () => {
     expect(screen.getByLabelText('New task')).toHaveValue('Learn React')
   })
 
+  it('displays a clear message when the API cannot be reached while saving', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.post('http://localhost:3000/tasks', () => HttpResponse.error()),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not save task.',
+    )
+  })
+
   it('marks a task as completed', async () => {
     const user = userEvent.setup()
 
