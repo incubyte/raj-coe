@@ -23,7 +23,12 @@ function App() {
   const [newTask, setNewTask] = useState(EMPTY_TASK)
   const [overdueOnly, setOverdueOnly] = useState(false)
   const queryClient = useQueryClient()
-  const { data: tasks = [], isPending, isLoadingError } = useQuery({
+  const {
+    data: tasks = [],
+    isPending,
+    isLoadingError,
+    isRefetchError,
+  } = useQuery({
     queryKey: ['tasks', { overdueOnly }],
     queryFn: () => fetchTasks({ overdueOnly }),
   })
@@ -93,6 +98,8 @@ function App() {
       {updateTaskStatusMutation.isError && (
         <p role="alert">Could not update task.</p>
       )}
+
+      {isRefetchError && <p role="alert">Could not refresh tasks.</p>}
 
       <label>
         <input
