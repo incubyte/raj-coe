@@ -51,6 +51,15 @@ RSpec.describe "Tasks API", type: :request do
           "errors" => [ "Title can't be blank" ]
         )
       end
+
+      it "rejects a due date that does not exist" do
+        post "/tasks", params: { task: task_attributes.merge(due_date: "2026-02-30") }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Due date is invalid" ]
+        )
+      end
     end
 
     context "when the task parameter is missing" do
