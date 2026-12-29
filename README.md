@@ -16,7 +16,8 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 | 6 | [Reading and Reviewing Real Rails Code](#day-6-reading-and-reviewing-real-rails-code) | [day-06](day-06/) | Completed |
 | 7 | [Rails API Design & CI](#day-7-rails-api-design--ci) | [day-07](day-07/) | Completed |
 | 8 | [React and TypeScript](#day-8-react-and-typescript) | [day-08](day-08/) | Completed |
-| 9–10 | Added as the program moves forward | – | Pending |
+| 9 | [React & Rails API Together with BEE](#day-9-react--rails-api-together-with-bee) | [day-09](day-09/) | Completed |
+| 10 | Added as the program moves forward | – | Pending |
 
 ## Repository structure
 
@@ -34,9 +35,13 @@ raj-coe/
 ├── day-07/
 │   ├── README.md
 │   └── task_tracker/
-└── day-08/
-    ├── README.md
-    └── task-list/
+├── day-08/
+│   ├── README.md
+│   └── task-list/
+├── day-09/
+│   └── README.md
+└── docs/
+    └── specs/
 ```
 
 ## Day 1: Incubyte Culture, Feedback and AI Setup
@@ -165,8 +170,23 @@ raj-coe/
 
 **Day 8 work:** [Read the Day 8 README](day-08/README.md)
 
+## Day 9: React & Rails API Together with BEE
+
+### Goals
+
+- Connect the Day 8 React app to the Day 7 Rails API.
+- Manage server state with TanStack Query.
+- Handle loading, error and empty states.
+- Mock API requests in React tests with MSW.
+- Add a `CLAUDE.md` with TDD and coding rules to both apps.
+- Use BEE and TDD to add due dates and an overdue filter across both apps.
+- Handle dates consistently between Rails and React.
+- Review AI-generated tests and verify that they fail when functionality is missing.
+
+**Day 9 work:** [Read the Day 9 README](day-09/README.md)
+
 ---
 
-## Day 9–10
+## Day 10
 
 Added as the program moves forward.
