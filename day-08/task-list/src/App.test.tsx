@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { screen, waitForElementToBeRemoved } from '@testing-library/react'
+import {
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { renderApp } from './test/renderApp'
@@ -92,6 +96,29 @@ describe('Task List', () => {
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
     expect(screen.getByText('Learn React')).toBeInTheDocument()
+  })
+
+  it('saves a new task to the API', async () => {
+    const user = userEvent.setup()
+    const savedRequests: unknown[] = []
+    server.use(
+      http.post('http://localhost:3000/tasks', async ({ request }) => {
+        savedRequests.push(await request.json())
+        return HttpResponse.json(
+          { id: 1, title: 'Learn React', status: 'pending' },
+          { status: 201 },
+        )
+      }),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    await waitFor(() =>
+      expect(savedRequests).toEqual([{ task: { title: 'Learn React' } }]),
+    )
   })
 
   it('marks a task as completed', async () => {
