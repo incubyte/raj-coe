@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitForElementToBeRemoved } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { renderApp } from './test/renderApp'
@@ -24,6 +24,16 @@ describe('Task List', () => {
     expect(
       screen.getByRole('button', { name: 'Add' })
     ).toBeInTheDocument()
+  })
+
+  it('displays a loading message until the tasks arrive', async () => {
+    renderApp()
+
+    expect(screen.getByText('Loading tasks...')).toBeInTheDocument()
+
+    await waitForElementToBeRemoved(() =>
+      screen.queryByText('Loading tasks...'),
+    )
   })
 
   it('displays tasks from the API', async () => {
