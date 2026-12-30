@@ -275,6 +275,30 @@ describe('Task List', () => {
     ).toEqual(['Low', 'Medium', 'High'])
   })
 
+  it('saves a new task with the chosen priority and returns the form to medium', async () => {
+    const user = userEvent.setup()
+    const savedRequests: unknown[] = []
+    server.use(
+      http.post('http://localhost:3000/tasks', async ({ request }) => {
+        savedRequests.push(await request.json())
+        return HttpResponse.json({}, { status: 201 })
+      }),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.selectOptions(screen.getByLabelText('Priority'), 'High')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    await waitFor(() =>
+      expect(savedRequests).toEqual([
+        { task: { title: 'Learn React', priority: 'high' } },
+      ]),
+    )
+    expect(screen.getByLabelText('Priority')).toHaveDisplayValue('Medium')
+  })
+
   it('saves a new task to the API', async () => {
     const user = userEvent.setup()
     const savedRequests: unknown[] = []
@@ -294,7 +318,9 @@ describe('Task List', () => {
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
     await waitFor(() =>
-      expect(savedRequests).toEqual([{ task: { title: 'Learn React' } }]),
+      expect(savedRequests).toEqual([
+        { task: { title: 'Learn React', priority: 'medium' } },
+      ]),
     )
   })
 
