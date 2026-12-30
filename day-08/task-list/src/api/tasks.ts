@@ -35,12 +35,16 @@ export type NewTask = {
   priority: TaskPriority
 }
 
-export async function createTask({ title, dueDate }: NewTask): Promise<Task> {
+export async function createTask({
+  title,
+  dueDate,
+  priority,
+}: NewTask): Promise<Task> {
   const response = await fetch('http://localhost:3000/tasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      task: { title, due_date: dueDate || undefined },
+      task: { title, due_date: dueDate || undefined, priority },
     }),
   })
 
