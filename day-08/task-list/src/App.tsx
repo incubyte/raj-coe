@@ -54,10 +54,11 @@ function App() {
     filters: { mutationKey: ['updateTask'], status: 'pending' },
     select: (mutation) => mutation.state.variables as TaskUpdate,
   })
-  const displayedTasks = tasks.map((task) => ({
-    ...task,
-    ...pendingUpdates.findLast((update) => update.id === task.id),
-  }))
+  const displayedTasks = tasks.map((task) =>
+    pendingUpdates
+      .filter((update) => update.id === task.id)
+      .reduce<Task>((current, update) => ({ ...current, ...update }), task),
+  )
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
