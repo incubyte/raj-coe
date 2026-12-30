@@ -197,6 +197,16 @@ RSpec.describe "Tasks API", type: :request do
       expect(listed_titles).to be_empty
     end
 
+    it "lists high priority tasks first, then medium, then low" do
+      Task.create!(title: "Low task", due_date: "2026-12-28", priority: "low")
+      Task.create!(title: "Medium task", due_date: "2026-12-28", priority: "medium")
+      Task.create!(title: "High task", due_date: "2026-12-28", priority: "high")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to eq([ "High task", "Medium task", "Low task" ])
+    end
+
     it "leaves out tasks without a due date" do
       Task.create!(title: "No due date")
 
