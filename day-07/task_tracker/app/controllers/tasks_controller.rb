@@ -2,7 +2,7 @@
 
 class TasksController < ApplicationController
   def index
-    tasks = params[:overdue] == "true" ? Task.overdue : Task.all
+    tasks = params[:overdue] == "true" ? Task.overdue : Task.by_priority
 
     render json: tasks, status: :ok
   end
