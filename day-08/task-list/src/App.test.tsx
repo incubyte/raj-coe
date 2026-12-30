@@ -423,6 +423,52 @@ describe('Task List', () => {
     expect(screen.getByLabelText('Due date')).toHaveValue('2026-12-31')
   })
 
+  it('keeps the chosen priority when a task could not be saved', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.post('http://localhost:3000/tasks', () =>
+        HttpResponse.json({ errors: ['Title is too long'] }, { status: 422 }),
+      ),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.selectOptions(screen.getByLabelText('Priority'), 'High')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByLabelText('Priority')).toHaveDisplayValue('High')
+  })
+
+  it('keeps a newer priority when an earlier task could not be saved', async () => {
+    const user = userEvent.setup()
+    let failSave = () => {}
+    const saveFailed = new Promise<void>((resolve) => {
+      failSave = resolve
+    })
+    server.use(
+      http.post('http://localhost:3000/tasks', async () => {
+        await saveFailed
+        return HttpResponse.json(
+          { errors: ['Title is too long'] },
+          { status: 422 },
+        )
+      }),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.selectOptions(screen.getByLabelText('Priority'), 'High')
+    failSave()
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByLabelText('New task')).toHaveValue('')
+    expect(screen.getByLabelText('Priority')).toHaveDisplayValue('High')
+  })
+
   it('displays a clear message when the API cannot be reached while saving', async () => {
     const user = userEvent.setup()
     server.use(
