@@ -57,4 +57,12 @@ RSpec.describe Task, type: :model do
       expect(task.assigned_to).to be_nil
     end
   end
+
+  describe "priority" do
+    it "defaults to medium" do
+      task = described_class.new(title: "Learn Rails API")
+
+      expect(task.priority).to eq("medium")
+    end
+  end
 end
