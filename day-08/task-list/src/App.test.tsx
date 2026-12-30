@@ -594,6 +594,46 @@ describe('Task List', () => {
     expect(events).toEqual(['started', 'finished', 'started', 'finished'])
   })
 
+  it('displays the priority of each task', async () => {
+    saveTasks([
+      { id: 1, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+      { id: 2, title: 'Pay rent', status: 'pending', priority: 'high', due_date: null },
+    ])
+
+    renderApp()
+
+    expect(
+      await screen.findByLabelText('Priority for Learn React'),
+    ).toHaveDisplayValue('Low')
+    expect(screen.getByLabelText('Priority for Pay rent')).toHaveDisplayValue(
+      'High',
+    )
+  })
+
+  it('saves a changed priority without changing the rest of the task', async () => {
+    const user = userEvent.setup()
+    const savedRequests: unknown[] = []
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'done', priority: 'low', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
+        savedRequests.push(await request.clone().json())
+      }),
+    )
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    await user.selectOptions(priority, 'High')
+
+    expect(priority).toHaveDisplayValue('High')
+    await waitFor(() =>
+      expect(savedRequests).toEqual([{ task: { priority: 'high' } }]),
+    )
+    expect(screen.getByRole('checkbox', { name: 'Learn React' })).toBeChecked()
+  })
+
   it('displays an error message when a task cannot be updated', async () => {
     const user = userEvent.setup()
     server.use(
