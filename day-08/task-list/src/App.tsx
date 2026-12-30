@@ -36,6 +36,7 @@ function errorMessage(error: Error, fallback: string) {
 function App() {
   const [newTask, setNewTask] = useState(EMPTY_TASK)
   const [overdueOnly, setOverdueOnly] = useState(false)
+  const [updateError, setUpdateError] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const {
     data: tasks = [],
@@ -59,7 +60,10 @@ function App() {
     mutationKey: ['updateTask'],
     scope: { id: 'updateTask' },
     mutationFn: updateTask,
+    onMutate: () => setUpdateError(null),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+    onError: (error) =>
+      setUpdateError(errorMessage(error, 'Could not update task.')),
   })
 
   const pendingUpdates = useMutationState({
@@ -79,10 +83,7 @@ function App() {
       return
     }
 
-    if (updateTaskMutation.isError) {
-      updateTaskMutation.reset()
-    }
-
+    setUpdateError(null)
     createTaskMutation.mutate(newTask)
     setNewTask(EMPTY_TASK)
   }
@@ -118,11 +119,7 @@ function App() {
         </p>
       )}
 
-      {updateTaskMutation.isError && (
-        <p role="alert">
-          {errorMessage(updateTaskMutation.error, 'Could not update task.')}
-        </p>
-      )}
+      {updateError && <p role="alert">{updateError}</p>}
 
       {isRefetchError && <p role="alert">Could not refresh tasks.</p>}
 
