@@ -64,5 +64,12 @@ RSpec.describe Task, type: :model do
 
       expect(task.priority).to eq("medium")
     end
+
+    it "is invalid with an unknown priority" do
+      task = described_class.new(title: "Learn Rails API", priority: "urgent")
+
+      expect(task).not_to be_valid
+      expect(task.errors[:priority]).to include("is not included in the list")
+    end
   end
 end
