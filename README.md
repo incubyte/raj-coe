@@ -17,7 +17,7 @@ My daily work from Incubyte's 10-day Rails + React Centre of Excellence (CoE) pr
 | 7 | [Rails API Design & CI](#day-7-rails-api-design--ci) | [day-07](day-07/) | Completed |
 | 8 | [React and TypeScript](#day-8-react-and-typescript) | [day-08](day-08/) | Completed |
 | 9 | [React & Rails API Together with BEE](#day-9-react--rails-api-together-with-bee) | [day-09](day-09/) | Completed |
-| 10 | Added as the program moves forward | – | Pending |
+| 10 | [Full-Stack Capstone & DORA](#day-10-full-stack-capstone--dora) | [day-10](day-10/) | In progress |
 
 ## Repository structure
 
@@ -39,6 +39,8 @@ raj-coe/
 │   ├── README.md
 │   └── task-list/
 ├── day-09/
+│   └── README.md
+├── day-10/
 │   └── README.md
 └── docs/
     └── specs/
@@ -185,8 +187,17 @@ raj-coe/
 
 **Day 9 work:** [Read the Day 9 README](day-09/README.md)
 
----
+## Day 10: Full-Stack Capstone & DORA
 
-## Day 10
+### Goals
 
-Added as the program moves forward.
+- Add one feature end to end across the Rails API and the React app.
+- Validate task priorities in Rails and return clear errors.
+- Choose, display and change priorities in React.
+- Review AI-written code as critically as a teammate's pull request.
+- Extend GitHub Actions to test, lint and build the React app.
+- Estimate lead time for changes and change failure rate from my own pull requests.
+- Present the API design, component design, tests and a refactoring.
+- Reflect on how my approach to Ruby and the frontend has changed.
+
+**Day 10 work:** [Read the Day 10 README](day-10/README.md)
