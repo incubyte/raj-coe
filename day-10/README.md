@@ -118,8 +118,19 @@ A full-stack feature is only finished when both sides agree, including when some
 
 ## Reflection
 
-_To be written._
-
 ### What changed in how I write and refactor Ruby
 
+- **I write tests before I change anything.** On Day 4, I added characterisation tests to the Gilded Rose first, then refactored in small steps and ran the specs after each one. That made it safe to simplify code I had not written.
+- **I look for responsibilities, not just long methods.** On Day 4, I extracted methods and simplified conditions. On Day 5, I went further and gave each item type its own updater class. On Day 7, the same thinking moved the update logic out of the controller and into `TaskUpdater`.
+- **I am more careful about removing duplication.** I kept the normal and Conjured updaters separate because their rules can change independently. Similar code is sometimes cheaper than the wrong abstraction.
+- **I let Rails do the work when it already can.** Task priority needed an enum, a column and one more permitted parameter. It did not need a new class or endpoint.
+
 ### How I approach the frontend now
+
+- **I started by comparing React with Rails.** On Day 8, components reminded me of partials. The bigger difference was state: a component can update the screen without a page reload.
+- **I ask where the data belongs.** Tasks from the API live in TanStack Query, and `useState` is only for things like the form and error messages.
+- **I think about what happens between the click and the response.** Requests can be slow, fail or overlap. All three bugs found in the capstone review came from this, while every test was passing.
+- **I test what the user sees.** I find elements by role and label, as I would with request specs that check an API from the outside.
+- **I treat AI-written code as a first draft.** I want to see a test fail for the right reason, and I check review comments too, because one of them was wrong.
+
+The biggest change is the same on both sides: I work in small steps, and I ask what happens when something goes wrong before I call it finished.
