@@ -1,0 +1,215 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Tasks API", type: :request do
+  describe "POST /tasks" do
+    let(:task_attributes) do
+      {
+        title: "Learn Rails API",
+        description: "Build a task tracker"
+      }
+    end
+
+    it "creates a task successfully" do
+      post "/tasks", params: { task: task_attributes }
+
+      expect(response).to have_http_status(:created)
+    end
+
+    it "returns the created task details" do
+      post "/tasks", params: { task: task_attributes }
+
+      expect(response.parsed_body).to include(
+        "title" => "Learn Rails API",
+        "description" => "Build a task tracker",
+        "status" => "pending"
+      )
+    end
+
+    context "with invalid parameters" do
+      it "returns an unprocessable content response" do
+        post "/tasks", params: { task: { title: "" } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Title can't be blank" ]
+        )
+      end
+    end
+
+    context "when the task parameter is missing" do
+      it "returns a bad request response" do
+        post "/tasks", params: {}
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Missing parameter: task" ]
+        )
+      end
+    end
+
+    context "when the task parameter is not an object" do
+      it "returns a bad request response" do
+        post "/tasks", params: { task: "Learn Rails API" }
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Missing parameter: task" ]
+        )
+      end
+    end
+  end
+
+  describe "GET /tasks" do
+    before do
+      Task.create!(
+        title: "Learn Rails API",
+        description: "Build a task tracker"
+      )
+
+      get "/tasks"
+    end
+
+    it "returns a successful response" do
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "returns all tasks" do
+      expect(response.parsed_body.size).to eq(1)
+    end
+  end
+
+  describe "PATCH /tasks/:id" do
+    let!(:task) do
+      Task.create!(
+        title: "Learn Rails API",
+        description: "Build a task tracker"
+      )
+    end
+
+    it "updates an existing task" do
+      patch "/tasks/#{task.id}", params: {
+        task: { title: "Learn Ruby on Rails" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include(
+        "title" => "Learn Ruby on Rails"
+      )
+    end
+
+    context "when the task does not exist" do
+      it "returns a not found response" do
+        patch "/tasks/999999", params: {
+          task: { title: "Updated title" }
+        }
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Task not found" ]
+        )
+      end
+    end
+
+    it "persists the updated task" do
+      patch "/tasks/#{task.id}", params: {
+        task: { title: "Learn Ruby on Rails" }
+      }
+
+      expect(task.reload.title).to eq("Learn Ruby on Rails")
+    end
+
+    context "with invalid parameters" do
+      it "returns an unprocessable content response" do
+        patch "/tasks/#{task.id}", params: {
+          task: { title: "" }
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Title can't be blank" ]
+        )
+      end
+    end
+
+    it "updates the task status" do
+      patch "/tasks/#{task.id}", params: {
+        task: { status: "done" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(task.reload.status).to eq("done")
+    end
+
+    context "with an unknown status" do
+      it "returns an unprocessable content response" do
+        patch "/tasks/#{task.id}", params: {
+          task: { status: "archived" }
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Status is not included in the list" ]
+        )
+      end
+    end
+
+    context "with an invalid assignee email" do
+      it "returns an unprocessable content response" do
+        patch "/tasks/#{task.id}", params: {
+          task: { assigned_to: "not-an-email" }
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Assigned to is invalid" ]
+        )
+      end
+    end
+
+    context "when the task parameter is missing" do
+      it "returns a bad request response" do
+        patch "/tasks/#{task.id}", params: {}
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Missing parameter: task" ]
+        )
+      end
+    end
+
+    it "assigns a task to someone" do
+      patch "/tasks/#{task.id}", params: {
+        task: { assigned_to: "alex@example.com" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(task.reload.assigned_to).to eq("alex@example.com")
+    end
+
+    it "notifies the assignee when a task is assigned" do
+      email_client = FakeEmailClient.new
+      allow(EmailClient).to receive(:new).and_return(email_client)
+
+      patch "/tasks/#{task.id}", params: {
+        task: { assigned_to: "alex@example.com" }
+      }
+
+      expect(email_client.deliveries.map { |delivery| delivery[:to] })
+        .to eq([ "alex@example.com" ])
+    end
+
+    it "unassigns a task when given a blank assignee" do
+      task.update!(assigned_to: "alex@example.com")
+
+      patch "/tasks/#{task.id}", params: {
+        task: { assigned_to: "" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(task.reload.assigned_to).to be_nil
+    end
+  end
+end
