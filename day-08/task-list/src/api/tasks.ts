@@ -1,3 +1,5 @@
+export type TaskPriority = 'low' | 'medium' | 'high'
+
 export type Task = {
   id: number
   title: string
@@ -27,9 +29,10 @@ export async function fetchTasks({
   return response.json()
 }
 
-type NewTask = {
+export type NewTask = {
   title: string
   dueDate: string
+  priority: TaskPriority
 }
 
 export async function createTask({ title, dueDate }: NewTask): Promise<Task> {

@@ -10,6 +10,7 @@ import {
   createTask,
   fetchTasks,
   updateTaskStatus,
+  type NewTask,
   type Task,
   type TaskStatusUpdate,
 } from './api/tasks'
@@ -17,7 +18,7 @@ import TaskForm from './components/TaskForm'
 import TaskList from './components/TaskList'
 import './App.css'
 
-const EMPTY_TASK = { title: '', dueDate: '' }
+const EMPTY_TASK: NewTask = { title: '', dueDate: '', priority: 'medium' }
 
 function App() {
   const [newTask, setNewTask] = useState(EMPTY_TASK)
@@ -86,8 +87,10 @@ function App() {
       <TaskForm
         task={newTask.title}
         dueDate={newTask.dueDate}
+        priority={newTask.priority}
         onTaskChange={(title) => setNewTask({ ...newTask, title })}
         onDueDateChange={(dueDate) => setNewTask({ ...newTask, dueDate })}
+        onPriorityChange={(priority) => setNewTask({ ...newTask, priority })}
         onAddTask={addTask}
       />
 
