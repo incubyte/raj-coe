@@ -1,37 +1,82 @@
 import { useState } from 'react'
+import {
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import {
+  ApiError,
+  createTask,
+  fetchTasks,
+  updateTaskStatus,
+  type Task,
+  type TaskStatusUpdate,
+} from './api/tasks'
 import TaskForm from './components/TaskForm'
-import TaskList, { type Task } from './components/TaskList'
+import TaskList from './components/TaskList'
+import './App.css'
+
+const EMPTY_TASK = { title: '', dueDate: '' }
 
 function App() {
-  const [task, setTask] = useState('')
-  const [tasks, setTasks] = useState<Task[]>([])
+  const [newTask, setNewTask] = useState(EMPTY_TASK)
+  const [overdueOnly, setOverdueOnly] = useState(false)
+  const queryClient = useQueryClient()
+  const {
+    data: tasks = [],
+    isPending,
+    isLoadingError,
+    isRefetchError,
+  } = useQuery({
+    queryKey: ['tasks', { overdueOnly }],
+    queryFn: () => fetchTasks({ overdueOnly }),
+  })
+  const createTaskMutation = useMutation({
+    mutationFn: createTask,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+    onError: (_error, unsavedTask) => {
+      setNewTask((current) =>
+        current.title === '' && current.dueDate === '' ? unsavedTask : current,
+      )
+    },
+  })
+  const updateTaskStatusMutation = useMutation({
+    mutationKey: ['updateTaskStatus'],
+    scope: { id: 'updateTaskStatus' },
+    mutationFn: updateTaskStatus,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+  })
+
+  const pendingUpdates = useMutationState({
+    filters: { mutationKey: ['updateTaskStatus'], status: 'pending' },
+    select: (mutation) => mutation.state.variables as TaskStatusUpdate,
+  })
+  const displayedTasks = tasks.map((task) => ({
+    ...task,
+    ...pendingUpdates.findLast((update) => update.id === task.id),
+  }))
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (task.trim() === '') {
+    if (newTask.title.trim() === '') {
       return
     }
 
-    setTasks([
-      ...tasks,
-      {
-        id: crypto.randomUUID(),
-        title: task,
-        completed: false,
-      },
-    ])
-    setTask('')
+    if (updateTaskStatusMutation.isError) {
+      updateTaskStatusMutation.reset()
+    }
+
+    createTaskMutation.mutate(newTask)
+    setNewTask(EMPTY_TASK)
   }
 
-  function toggleTask(id: string) {
-    setTasks(
-      tasks.map((task) =>
-        task.id === id
-          ? { ...task, completed: !task.completed }
-          : task,
-      ),
-    )
+  function toggleTask(task: Task) {
+    updateTaskStatusMutation.mutate({
+      id: task.id,
+      status: task.status === 'done' ? 'pending' : 'done',
+    })
   }
 
   return (
@@ -39,12 +84,47 @@ function App() {
       <h1>Task List</h1>
 
       <TaskForm
-        task={task}
-        onTaskChange={setTask}
+        task={newTask.title}
+        dueDate={newTask.dueDate}
+        onTaskChange={(title) => setNewTask({ ...newTask, title })}
+        onDueDateChange={(dueDate) => setNewTask({ ...newTask, dueDate })}
         onAddTask={addTask}
       />
 
-      <TaskList tasks={tasks} onToggleTask={toggleTask} />
+      {createTaskMutation.isError && (
+        <p role="alert">
+          {createTaskMutation.error instanceof ApiError
+            ? createTaskMutation.error.message
+            : 'Could not save task.'}
+        </p>
+      )}
+
+      {updateTaskStatusMutation.isError && (
+        <p role="alert">Could not update task.</p>
+      )}
+
+      {isRefetchError && <p role="alert">Could not refresh tasks.</p>}
+
+      <label>
+        <input
+          type="checkbox"
+          checked={overdueOnly}
+          onChange={(event) => setOverdueOnly(event.target.checked)}
+        />
+        Show overdue only
+      </label>
+
+      {isPending ? (
+        <p>Loading tasks...</p>
+      ) : isLoadingError ? (
+        <p role="alert">Could not load tasks.</p>
+      ) : (
+        <TaskList
+          tasks={displayedTasks}
+          emptyMessage={overdueOnly ? 'No overdue tasks.' : 'No tasks yet.'}
+          onToggleTask={toggleTask}
+        />
+      )}
     </main>
   )
 }

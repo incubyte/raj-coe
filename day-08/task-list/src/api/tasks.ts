@@ -1,0 +1,74 @@
+export type Task = {
+  id: number
+  title: string
+  status: 'pending' | 'in_progress' | 'done'
+  due_date: string | null
+}
+
+export class ApiError extends Error {}
+
+type TaskFilter = {
+  overdueOnly: boolean
+}
+
+export async function fetchTasks({
+  overdueOnly,
+}: TaskFilter): Promise<Task[]> {
+  const response = await fetch(
+    overdueOnly
+      ? 'http://localhost:3000/tasks?overdue=true'
+      : 'http://localhost:3000/tasks',
+  )
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch tasks: ${response.status}`)
+  }
+
+  return response.json()
+}
+
+type NewTask = {
+  title: string
+  dueDate: string
+}
+
+export async function createTask({ title, dueDate }: NewTask): Promise<Task> {
+  const response = await fetch('http://localhost:3000/tasks', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      task: { title, due_date: dueDate || undefined },
+    }),
+  })
+
+  if (!response.ok) {
+    const { errors }: { errors?: string[] } = await response.json()
+
+    if (errors) {
+      throw new ApiError(errors.join(', '))
+    }
+
+    throw new Error(`Failed to save task: ${response.status}`)
+  }
+
+  return response.json()
+}
+
+export type TaskStatusUpdate = Pick<Task, 'id' | 'status'>
+
+export async function updateTaskStatus({
+  id,
+  status,
+}: TaskStatusUpdate): Promise<Task> {
+  const response = await fetch(`http://localhost:3000/tasks/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ task: { status } }),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to update task: ${response.status}`)
+  }
+
+  return response.json()
+}

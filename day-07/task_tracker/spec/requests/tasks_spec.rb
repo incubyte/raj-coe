@@ -27,6 +27,20 @@ RSpec.describe "Tasks API", type: :request do
       )
     end
 
+    it "creates a task with a due date" do
+      post "/tasks", params: { task: task_attributes.merge(due_date: "2026-12-31") }
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("due_date" => "2026-12-31")
+    end
+
+    it "creates a task without a due date" do
+      post "/tasks", params: { task: task_attributes }
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("due_date" => nil)
+    end
+
     context "with invalid parameters" do
       it "returns an unprocessable content response" do
         post "/tasks", params: { task: { title: "" } }
@@ -35,6 +49,15 @@ RSpec.describe "Tasks API", type: :request do
 
         expect(response.parsed_body).to eq(
           "errors" => [ "Title can't be blank" ]
+        )
+      end
+
+      it "rejects a due date that does not exist" do
+        post "/tasks", params: { task: task_attributes.merge(due_date: "2026-02-30") }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Due date is invalid" ]
         )
       end
     end
@@ -78,6 +101,99 @@ RSpec.describe "Tasks API", type: :request do
 
     it "returns all tasks" do
       expect(response.parsed_body.size).to eq(1)
+    end
+
+    it "returns overdue and completed tasks together with the rest" do
+      Task.create!(title: "Overdue", due_date: "2020-01-01")
+      Task.create!(title: "Finished", status: "done")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title"))
+        .to contain_exactly("Learn Rails API", "Overdue", "Finished")
+    end
+
+    it "includes the due date of each task" do
+      Task.create!(title: "Pay rent", due_date: "2026-12-31")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title", "due_date"))
+        .to contain_exactly([ "Learn Rails API", nil ], [ "Pay rent", "2026-12-31" ])
+    end
+  end
+
+  describe "GET /tasks?overdue=true" do
+    let(:listed_titles) { response.parsed_body.pluck("title") }
+
+    before { travel_to Time.utc(2026, 12, 29, 6, 30) }
+
+    after { travel_back }
+
+    it "lists tasks that were due before today" do
+      Task.create!(title: "Due yesterday", due_date: "2026-12-28")
+      Task.create!(title: "Due today", due_date: "2026-12-29")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to eq([ "Due yesterday" ])
+    end
+
+    it "leaves out completed tasks" do
+      Task.create!(title: "Not finished", due_date: "2026-12-28", status: "in_progress")
+      Task.create!(title: "Finished", due_date: "2026-12-28", status: "done")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to eq([ "Not finished" ])
+    end
+
+    it "lists a task due yesterday as soon as the day changes in India" do
+      Task.create!(title: "Due on the 29th", due_date: "2026-12-29")
+      travel_back
+      travel_to Time.utc(2026, 12, 29, 20, 0)
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to eq([ "Due on the 29th" ])
+    end
+
+    it "leaves out tasks that are due later" do
+      Task.create!(title: "Due tomorrow", due_date: "2026-12-30")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to be_empty
+    end
+
+    it "leaves out tasks without a due date" do
+      Task.create!(title: "No due date")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to be_empty
+    end
+  end
+
+  describe "requests from the React app" do
+    let(:react_origin) { "http://localhost:5173" }
+
+    it "lets the browser read the tasks" do
+      get "/tasks", headers: { "Origin" => react_origin }
+
+      expect(response.headers["Access-Control-Allow-Origin"]).to eq(react_origin)
+    end
+
+    it "lets the browser update a task with JSON" do
+      process :options, "/tasks/1", headers: {
+        "Origin" => react_origin,
+        "Access-Control-Request-Method" => "PATCH",
+        "Access-Control-Request-Headers" => "content-type"
+      }
+
+      expect(response.headers["Access-Control-Allow-Origin"]).to eq(react_origin)
+      expect(response.headers["Access-Control-Allow-Methods"]).to include("PATCH")
+      expect(response.headers["Access-Control-Allow-Headers"]).to match(/content-type/i)
     end
   end
 
@@ -141,6 +257,42 @@ RSpec.describe "Tasks API", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(task.reload.status).to eq("done")
+    end
+
+    it "changes the due date" do
+      task.update!(due_date: "2026-12-31")
+
+      patch "/tasks/#{task.id}", params: {
+        task: { due_date: "2027-01-15" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("due_date" => "2027-01-15")
+    end
+
+    it "clears the due date when given a blank date" do
+      task.update!(due_date: "2026-12-31")
+
+      patch "/tasks/#{task.id}", params: {
+        task: { due_date: "" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("due_date" => nil)
+    end
+
+    it "rejects a due date that does not exist and keeps the saved one" do
+      task.update!(due_date: "2026-12-31")
+
+      patch "/tasks/#{task.id}", params: {
+        task: { due_date: "2026-02-30" }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to eq(
+        "errors" => [ "Due date is invalid" ]
+      )
+      expect(task.reload.due_date).to eq(Date.new(2026, 12, 31))
     end
 
     context "with an unknown status" do
