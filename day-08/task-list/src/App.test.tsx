@@ -500,7 +500,7 @@ describe('Task List', () => {
     failSave()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      "Title can't be blank",
+      'Could not save "Learn React": Title can\'t be blank',
     )
     expect(screen.getByLabelText('New task')).toHaveValue('Buy milk')
   })
@@ -517,7 +517,7 @@ describe('Task List', () => {
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Could not save task.',
+      'Could not save "Learn React".',
     )
   })
 
