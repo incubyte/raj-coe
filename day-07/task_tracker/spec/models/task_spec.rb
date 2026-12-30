@@ -71,5 +71,13 @@ RSpec.describe Task, type: :model do
       expect(task).not_to be_valid
       expect(task.errors[:priority]).to include("is not included in the list")
     end
+
+    it "accepts valid priorities" do
+      %w[low medium high].each do |priority|
+        task = described_class.new(title: "Learn Rails API", priority: priority)
+
+        expect(task).to be_valid
+      end
+    end
   end
 end
