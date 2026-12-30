@@ -74,32 +74,37 @@ Creating a task and changing its priority were also checked in Chrome against th
 
 ## DORA metrics from my pull requests
 
-These cover the seven pull requests merged into `main` so far. Nothing here is deployed, so merging into `main` stands in for a deployment.
+These cover the nine pull requests merged into `main` so far. Nothing here is deployed, so merging into `main` stands in for a deployment.
 
 ### Lead time for changes
 
-Measured from the first commit in the pull request to its merge.
+Measured from when the first commit was written to when the pull request was merged. I used the author date because rebasing resets the commit date. By commit date, Day 8 would look like it took one minute.
 
 | Pull request | Lead time |
 |---|---|
-| #1 Day 1 | 44.1 hours |
-| #2 Day 2 | 44.9 hours |
-| #3 Day 3 | 26.1 hours |
-| #4 Day 4 | 1.4 hours |
-| #6 Day 5 | 25.5 hours |
+| #1 Day 1 | 45.4 hours |
+| #2 Day 2 | 45.0 hours |
+| #3 Day 3 | 32.1 hours |
+| #4 Day 4 | 7.9 hours |
+| #6 Day 5 | 25.6 hours |
 | #7 Day 1–4 documentation updates | 2.6 hours |
-| #8 Day 6 | 20.5 hours |
+| #8 Day 6 | 39.2 hours |
+| #9 Day 7 | 172.1 hours |
+| #12 Day 8 | 51.6 hours |
 
-**Median: 25.5 hours**, or about one day.
+**Median: 39.2 hours**, or about a day and a half.
+
+Day 7 took just over a week, but 42 of its 43 commits, including all the code, were written on the first day. The other was a documentation update six days later. Most of the time was waiting, and Days 8 to 10 were built on top of it in the meantime.
 
 ### Change failure rate
 
-**0 of 7 (0%).** No merged pull request was reverted or needed a later fix. Pull request #7 changed Days 1 to 4 again, but it only added notes and screenshots.
+**0 of 9 (0%).** No merged pull request has been reverted or needed a later fix so far. Pull request #7 changed Days 1 to 4 again, but it only added notes and screenshots.
 
 ### What the numbers do not show
 
-- Seven pull requests is a small sample, and most are exercises or notes that no one depends on. A 0% failure rate says little here.
-- Days 7 to 9 are not merged yet, so they are not counted. Their lead time grows until they are.
+- Nine pull requests is a small sample, and most are exercises or notes that no one depends on. A 0% failure rate says little here.
+- Days 7 and 8 were only merged on 30 December, so there has been little time for a problem to show up.
+- Days 9 and 10 are not merged yet, so they are not counted.
 - The three bugs above were found before merging, so they do not count as failures.
 
 ## Running locally
@@ -110,7 +115,7 @@ Follow the [Day 9 instructions](../day-09/README.md#running-locally). Run `bin/r
 
 - Add `null: false` to the `priority` column, as `status` already has.
 - Test that typing a title or choosing a due date does not reset the chosen priority.
-- Merge each day's pull request sooner to keep lead time short.
+- Merge each day's pull request sooner. Waiting, not coding, made up most of the longest lead time.
 
 ## Key takeaway
 
