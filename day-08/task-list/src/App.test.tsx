@@ -3,6 +3,7 @@ import {
   screen,
   waitFor,
   waitForElementToBeRemoved,
+  within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
@@ -259,6 +260,19 @@ describe('Task List', () => {
 
     expect(await screen.findByText('Due 31 Dec 2026')).toBeInTheDocument()
     expect(screen.getByLabelText('Due date')).toHaveValue('')
+  })
+
+  it('offers low, medium and high priorities for a new task, starting at medium', () => {
+    renderApp()
+
+    const priority = screen.getByLabelText('Priority')
+
+    expect(priority).toHaveDisplayValue('Medium')
+    expect(
+      within(priority)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Low', 'Medium', 'High'])
   })
 
   it('saves a new task to the API', async () => {
