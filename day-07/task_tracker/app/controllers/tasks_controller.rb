@@ -32,6 +32,6 @@ class TasksController < ApplicationController
   private
 
   def task_params
-    params.expect(task: [ :title, :description, :status, :assigned_to, :due_date ])
+    params.expect(task: [ :title, :description, :status, :priority, :assigned_to, :due_date ])
   end
 end
