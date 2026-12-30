@@ -690,6 +690,31 @@ describe('Task List', () => {
     expect(checkbox).not.toBeChecked()
   })
 
+  it('explains why a priority could not be changed and shows the saved one', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', () =>
+        HttpResponse.json(
+          { errors: ['Priority is not included in the list'] },
+          { status: 422 },
+        ),
+      ),
+    )
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    await user.selectOptions(priority, 'High')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Priority is not included in the list',
+    )
+    expect(priority).toHaveDisplayValue('Low')
+  })
+
   it('clears an old update error when a task is added', async () => {
     const user = userEvent.setup()
     saveTasks([
