@@ -761,6 +761,45 @@ describe('Task List', () => {
     expect(priority).toHaveDisplayValue('Low')
   })
 
+  it('explains a failed priority change even when another task is updated before it fails', async () => {
+    const user = userEvent.setup()
+    let listRequests = 0
+    let failUpdate = () => {}
+    const updateFailed = new Promise<void>((resolve) => {
+      failUpdate = resolve
+    })
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+      { id: 8, title: 'Pay rent', status: 'pending', priority: 'low', due_date: null },
+    ])
+    server.use(
+      http.get('http://localhost:3000/tasks', () => {
+        listRequests += 1
+      }),
+      http.patch('http://localhost:3000/tasks/7', async () => {
+        await updateFailed
+        return HttpResponse.json(
+          { errors: ['Priority is not included in the list'] },
+          { status: 422 },
+        )
+      }),
+    )
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    await user.selectOptions(priority, 'High')
+    await user.click(screen.getByRole('checkbox', { name: 'Pay rent' }))
+    failUpdate()
+
+    await waitFor(() => expect(listRequests).toBe(2))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Priority is not included in the list',
+    )
+    expect(priority).toHaveDisplayValue('Low')
+    expect(screen.getByRole('checkbox', { name: 'Pay rent' })).toBeChecked()
+  })
+
   it('clears an old update error when a task is added', async () => {
     const user = userEvent.setup()
     saveTasks([
