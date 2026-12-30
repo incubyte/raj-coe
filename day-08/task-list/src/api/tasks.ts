@@ -10,6 +10,14 @@ export type Task = {
 
 export class ApiError extends Error {}
 
+async function responseError(response: Response, message: string) {
+  const { errors }: { errors?: string[] } = await response.json()
+
+  return errors
+    ? new ApiError(errors.join(', '))
+    : new Error(`${message}: ${response.status}`)
+}
+
 type TaskFilter = {
   overdueOnly: boolean
 }
@@ -50,13 +58,7 @@ export async function createTask({
   })
 
   if (!response.ok) {
-    const { errors }: { errors?: string[] } = await response.json()
-
-    if (errors) {
-      throw new ApiError(errors.join(', '))
-    }
-
-    throw new Error(`Failed to save task: ${response.status}`)
+    throw await responseError(response, 'Failed to save task')
   }
 
   return response.json()
@@ -76,7 +78,7 @@ export async function updateTask({
   })
 
   if (!response.ok) {
-    throw new Error(`Failed to update task: ${response.status}`)
+    throw await responseError(response, 'Failed to update task')
   }
 
   return response.json()

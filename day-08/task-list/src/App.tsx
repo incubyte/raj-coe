@@ -21,6 +21,10 @@ import './App.css'
 
 const EMPTY_TASK: NewTask = { title: '', dueDate: '', priority: 'medium' }
 
+function errorMessage(error: Error, fallback: string) {
+  return error instanceof ApiError ? error.message : fallback
+}
+
 function App() {
   const [newTask, setNewTask] = useState(EMPTY_TASK)
   const [overdueOnly, setOverdueOnly] = useState(false)
@@ -102,14 +106,14 @@ function App() {
 
       {createTaskMutation.isError && (
         <p role="alert">
-          {createTaskMutation.error instanceof ApiError
-            ? createTaskMutation.error.message
-            : 'Could not save task.'}
+          {errorMessage(createTaskMutation.error, 'Could not save task.')}
         </p>
       )}
 
       {updateTaskMutation.isError && (
-        <p role="alert">Could not update task.</p>
+        <p role="alert">
+          {errorMessage(updateTaskMutation.error, 'Could not update task.')}
+        </p>
       )}
 
       {isRefetchError && <p role="alert">Could not refresh tasks.</p>}
