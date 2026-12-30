@@ -382,5 +382,18 @@ RSpec.describe "Tasks API", type: :request do
       expect(response.parsed_body).to include("priority" => "high")
       expect(task.reload.priority).to eq("high")
     end
+
+    context "with an unknown priority" do
+      it "returns an unprocessable content response" do
+        patch "/tasks/#{task.id}", params: {
+          task: { priority: "urgent" }
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Priority is not included in the list" ]
+        )
+      end
+    end
   end
 end
