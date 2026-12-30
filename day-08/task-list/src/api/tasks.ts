@@ -62,16 +62,17 @@ export async function createTask({
   return response.json()
 }
 
-export type TaskStatusUpdate = Pick<Task, 'id' | 'status'>
+export type TaskUpdate = Pick<Task, 'id'> &
+  Partial<Pick<Task, 'status' | 'priority'>>
 
-export async function updateTaskStatus({
+export async function updateTask({
   id,
-  status,
-}: TaskStatusUpdate): Promise<Task> {
+  ...changes
+}: TaskUpdate): Promise<Task> {
   const response = await fetch(`http://localhost:3000/tasks/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ task: { status } }),
+    body: JSON.stringify({ task: changes }),
   })
 
   if (!response.ok) {

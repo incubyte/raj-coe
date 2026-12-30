@@ -1,8 +1,13 @@
+import type { TaskPriority } from '../api/tasks'
+import PrioritySelect from './PrioritySelect'
+
 type TaskItemProps = {
   title: string
   completed: boolean
   dueDate: string | null
+  priority: TaskPriority
   onToggle: () => void
+  onPriorityChange: (priority: TaskPriority) => void
 }
 
 function formatDueDate(dueDate: string) {
@@ -14,7 +19,14 @@ function formatDueDate(dueDate: string) {
   })
 }
 
-function TaskItem({ title, completed, dueDate, onToggle }: TaskItemProps) {
+function TaskItem({
+  title,
+  completed,
+  dueDate,
+  priority,
+  onToggle,
+  onPriorityChange,
+}: TaskItemProps) {
   return (
     <li>
       <label>
@@ -26,6 +38,11 @@ function TaskItem({ title, completed, dueDate, onToggle }: TaskItemProps) {
         {title}
       </label>
       {dueDate && <small> Due {formatDueDate(dueDate)}</small>}
+      <PrioritySelect
+        aria-label={`Priority for ${title}`}
+        value={priority}
+        onChange={onPriorityChange}
+      />
     </li>
   )
 }

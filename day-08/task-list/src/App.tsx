@@ -9,10 +9,11 @@ import {
   ApiError,
   createTask,
   fetchTasks,
-  updateTaskStatus,
+  updateTask,
   type NewTask,
   type Task,
-  type TaskStatusUpdate,
+  type TaskPriority,
+  type TaskUpdate,
 } from './api/tasks'
 import TaskForm from './components/TaskForm'
 import TaskList from './components/TaskList'
@@ -42,16 +43,16 @@ function App() {
       )
     },
   })
-  const updateTaskStatusMutation = useMutation({
-    mutationKey: ['updateTaskStatus'],
-    scope: { id: 'updateTaskStatus' },
-    mutationFn: updateTaskStatus,
+  const updateTaskMutation = useMutation({
+    mutationKey: ['updateTask'],
+    scope: { id: 'updateTask' },
+    mutationFn: updateTask,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
   })
 
   const pendingUpdates = useMutationState({
-    filters: { mutationKey: ['updateTaskStatus'], status: 'pending' },
-    select: (mutation) => mutation.state.variables as TaskStatusUpdate,
+    filters: { mutationKey: ['updateTask'], status: 'pending' },
+    select: (mutation) => mutation.state.variables as TaskUpdate,
   })
   const displayedTasks = tasks.map((task) => ({
     ...task,
@@ -65,8 +66,8 @@ function App() {
       return
     }
 
-    if (updateTaskStatusMutation.isError) {
-      updateTaskStatusMutation.reset()
+    if (updateTaskMutation.isError) {
+      updateTaskMutation.reset()
     }
 
     createTaskMutation.mutate(newTask)
@@ -74,10 +75,14 @@ function App() {
   }
 
   function toggleTask(task: Task) {
-    updateTaskStatusMutation.mutate({
+    updateTaskMutation.mutate({
       id: task.id,
       status: task.status === 'done' ? 'pending' : 'done',
     })
+  }
+
+  function changePriority(task: Task, priority: TaskPriority) {
+    updateTaskMutation.mutate({ id: task.id, priority })
   }
 
   return (
@@ -102,7 +107,7 @@ function App() {
         </p>
       )}
 
-      {updateTaskStatusMutation.isError && (
+      {updateTaskMutation.isError && (
         <p role="alert">Could not update task.</p>
       )}
 
@@ -126,6 +131,7 @@ function App() {
           tasks={displayedTasks}
           emptyMessage={overdueOnly ? 'No overdue tasks.' : 'No tasks yet.'}
           onToggleTask={toggleTask}
+          onPriorityChange={changePriority}
         />
       )}
     </main>
