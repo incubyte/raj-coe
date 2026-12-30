@@ -118,6 +118,7 @@ main > [role='alert'] {
   border-radius: 8px;
   background: var(--error-background);
   color: var(--error);
+  overflow-wrap: anywhere;
 }
 
 ul {

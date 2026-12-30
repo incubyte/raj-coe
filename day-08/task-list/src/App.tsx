@@ -29,8 +29,14 @@ function isUntouched({ title, dueDate, priority }: NewTask) {
   )
 }
 
-function errorMessage(error: Error, fallback: string) {
-  return error instanceof ApiError ? error.message : fallback
+function saveErrorMessage(error: Error, title: string) {
+  return error instanceof ApiError
+    ? `Could not save "${title}": ${error.message}`
+    : `Could not save "${title}".`
+}
+
+function updateErrorMessage(error: Error) {
+  return error instanceof ApiError ? error.message : 'Could not update task.'
 }
 
 function App() {
@@ -53,7 +59,7 @@ function App() {
     onMutate: () => setCreateError(null),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
     onError: (error, unsavedTask) => {
-      setCreateError(errorMessage(error, 'Could not save task.'))
+      setCreateError(saveErrorMessage(error, unsavedTask.title))
       setNewTask((current) =>
         isUntouched(current) ? unsavedTask : current,
       )
@@ -72,8 +78,7 @@ function App() {
       )
       return queryClient.invalidateQueries({ queryKey: ['tasks'] })
     },
-    onError: (error) =>
-      setUpdateError(errorMessage(error, 'Could not update task.')),
+    onError: (error) => setUpdateError(updateErrorMessage(error)),
   })
 
   const pendingUpdates = useMutationState({
