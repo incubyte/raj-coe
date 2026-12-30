@@ -5,7 +5,7 @@ class Task < ApplicationRecord
   enum :priority, { low: "low", medium: "medium", high: "high" }, validate: true
 
   scope :overdue, -> { where(due_date: ...Date.current).where.not(status: :done) }
-  scope :by_priority, -> { in_order_of(:priority, %w[high medium low]) }
+  scope :by_priority, -> { in_order_of(:priority, %w[high medium low], filter: false) }
 
   normalizes :assigned_to, with: ->(value) { value.to_s.strip.downcase.presence }
 
