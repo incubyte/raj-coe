@@ -83,6 +83,15 @@ RSpec.describe "Tasks API", type: :request do
         )
       end
     end
+
+    it "creates a task with a priority" do
+      post "/tasks", params: {
+        task: task_attributes.merge(priority: "high")
+      }
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("priority" => "high")
+    end
   end
 
   describe "GET /tasks" do
