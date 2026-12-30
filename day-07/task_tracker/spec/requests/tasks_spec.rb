@@ -152,6 +152,16 @@ RSpec.describe "Tasks API", type: :request do
       expect(response.parsed_body.pluck("title"))
         .to eq([ "High task", "Learn Rails API", "Low task" ])
     end
+
+    it "lists tasks without a priority last" do
+      Task.create!(title: "No priority").update_column(:priority, nil)
+      Task.create!(title: "Low task", priority: "low")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title"))
+        .to eq([ "Learn Rails API", "Low task", "No priority" ])
+    end
   end
 
   describe "GET /tasks?overdue=true" do
