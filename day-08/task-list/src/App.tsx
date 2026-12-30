@@ -21,6 +21,14 @@ import './App.css'
 
 const EMPTY_TASK: NewTask = { title: '', dueDate: '', priority: 'medium' }
 
+function isUntouched({ title, dueDate, priority }: NewTask) {
+  return (
+    title === EMPTY_TASK.title &&
+    dueDate === EMPTY_TASK.dueDate &&
+    priority === EMPTY_TASK.priority
+  )
+}
+
 function errorMessage(error: Error, fallback: string) {
   return error instanceof ApiError ? error.message : fallback
 }
@@ -43,7 +51,7 @@ function App() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
     onError: (_error, unsavedTask) => {
       setNewTask((current) =>
-        current.title === '' && current.dueDate === '' ? unsavedTask : current,
+        isUntouched(current) ? unsavedTask : current,
       )
     },
   })
