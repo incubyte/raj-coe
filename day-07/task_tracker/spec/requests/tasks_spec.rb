@@ -130,6 +130,18 @@ RSpec.describe "Tasks API", type: :request do
       expect(response.parsed_body.pluck("title", "due_date"))
         .to contain_exactly([ "Learn Rails API", nil ], [ "Pay rent", "2026-12-31" ])
     end
+
+    it "includes the priority of each task" do
+      Task.create!(title: "Urgent task", priority: "high")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title", "priority"))
+        .to contain_exactly(
+          [ "Learn Rails API", "medium" ],
+          [ "Urgent task", "high" ]
+        )
+    end
   end
 
   describe "GET /tasks?overdue=true" do
