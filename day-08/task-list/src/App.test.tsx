@@ -634,6 +634,33 @@ describe('Task List', () => {
     expect(screen.getByRole('checkbox', { name: 'Learn React' })).toBeChecked()
   })
 
+  it('keeps showing a changed priority when the task is completed before it is saved', async () => {
+    const user = userEvent.setup()
+    let finishSave = () => {}
+    const saveFinished = new Promise<void>((resolve) => {
+      finishSave = resolve
+    })
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', async () => {
+        await saveFinished
+      }),
+    )
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    const checkbox = screen.getByRole('checkbox', { name: 'Learn React' })
+    await user.selectOptions(priority, 'High')
+    await user.click(checkbox)
+
+    expect(checkbox).toBeChecked()
+    expect(priority).toHaveDisplayValue('High')
+    finishSave()
+  })
+
   it('displays an error message when a task cannot be updated', async () => {
     const user = userEvent.setup()
     server.use(
