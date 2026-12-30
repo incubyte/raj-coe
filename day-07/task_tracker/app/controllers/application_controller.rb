@@ -5,10 +5,14 @@ class ApplicationController < ActionController::API
   private
 
   def record_not_found(error)
-    render json: { errors: [ "#{error.model || 'Record'} not found" ] }, status: :not_found
+    render_errors([ "#{error.model || 'Record'} not found" ], status: :not_found)
   end
 
   def parameter_missing(error)
-    render json: { errors: [ "Missing parameter: #{error.param}" ] }, status: :bad_request
+    render_errors([ "Missing parameter: #{error.param}" ], status: :bad_request)
+  end
+
+  def render_errors(messages, status:)
+    render json: { errors: messages }, status: status
   end
 end
