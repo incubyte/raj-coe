@@ -142,6 +142,16 @@ RSpec.describe "Tasks API", type: :request do
           [ "Urgent task", "high" ]
         )
     end
+
+    it "lists high priority tasks first, then medium, then low" do
+      Task.create!(title: "Low task", priority: "low")
+      Task.create!(title: "High task", priority: "high")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title"))
+        .to eq([ "High task", "Learn Rails API", "Low task" ])
+    end
   end
 
   describe "GET /tasks?overdue=true" do
