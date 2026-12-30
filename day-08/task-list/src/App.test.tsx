@@ -50,6 +50,7 @@ describe('Task List', () => {
             title: 'Learn Rails API',
             description: null,
             status: 'pending',
+            priority: 'medium',
             due_date: null,
             assigned_to: null,
             created_at: '2026-12-29T09:00:00.000Z',
@@ -75,6 +76,7 @@ describe('Task List', () => {
             id: 1,
             title: 'Learn Rails API',
             status: 'pending',
+            priority: 'medium',
             due_date: '2026-12-31',
           },
         ]),
@@ -86,7 +88,7 @@ describe('Task List', () => {
     expect(await screen.findByText('Due 31 Dec 2026')).toBeInTheDocument()
   })
 
-  it('displays only the title of a task without a due date', async () => {
+  it('displays no due date for a task without one', async () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
@@ -94,6 +96,7 @@ describe('Task List', () => {
             id: 1,
             title: 'Learn Rails API',
             status: 'pending',
+            priority: 'medium',
             due_date: null,
           },
         ]),
@@ -102,9 +105,8 @@ describe('Task List', () => {
 
     renderApp()
 
-    expect(await screen.findByRole('listitem')).toHaveTextContent(
-      /^Learn Rails API$/,
-    )
+    expect(await screen.findByText('Learn Rails API')).toBeInTheDocument()
+    expect(screen.queryByText(/^Due \d/)).not.toBeInTheDocument()
   })
 
   it('displays an error message when the tasks cannot be loaded', async () => {
@@ -127,7 +129,7 @@ describe('Task List', () => {
   it('keeps showing the tasks and displays an error when a refresh fails', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 1, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
 
     renderApp()
@@ -157,8 +159,8 @@ describe('Task List', () => {
   it('shows only overdue tasks when the overdue filter is ticked', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
-      { id: 2, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 1, title: 'Pay rent', status: 'pending', priority: 'medium', due_date: '2026-12-01' },
+      { id: 2, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
 
     renderApp()
@@ -174,7 +176,7 @@ describe('Task List', () => {
   it('displays a message when no tasks are overdue', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 1, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
 
     renderApp()
@@ -187,8 +189,8 @@ describe('Task List', () => {
   it('shows every task again when the overdue filter is unticked', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
-      { id: 2, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 1, title: 'Pay rent', status: 'pending', priority: 'medium', due_date: '2026-12-01' },
+      { id: 2, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
 
     renderApp()
@@ -207,8 +209,8 @@ describe('Task List', () => {
   it('removes a completed task from the overdue list', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
-      { id: 2, title: 'Book dentist', status: 'pending', due_date: '2026-12-02' },
+      { id: 1, title: 'Pay rent', status: 'pending', priority: 'medium', due_date: '2026-12-01' },
+      { id: 2, title: 'Book dentist', status: 'pending', priority: 'medium', due_date: '2026-12-02' },
     ])
 
     renderApp()
@@ -306,7 +308,7 @@ describe('Task List', () => {
       http.post('http://localhost:3000/tasks', async ({ request }) => {
         savedRequests.push(await request.json())
         return HttpResponse.json(
-          { id: 1, title: 'Learn React', status: 'pending', due_date: null },
+          { id: 1, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
           { status: 201 },
         )
       }),
@@ -462,7 +464,7 @@ describe('Task List', () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'pending', due_date: null },
+          { id: 7, title: 'Learn Rails API', status: 'pending', priority: 'medium', due_date: null },
         ]),
       ),
       http.patch(
@@ -473,6 +475,7 @@ describe('Task List', () => {
             id: 7,
             title: 'Learn Rails API',
             status: 'done',
+            priority: 'medium',
             due_date: null,
           })
         },
@@ -498,7 +501,7 @@ describe('Task List', () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'done', due_date: null },
+          { id: 7, title: 'Learn Rails API', status: 'done', priority: 'medium', due_date: null },
         ]),
       ),
       http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
@@ -507,6 +510,7 @@ describe('Task List', () => {
           id: 7,
           title: 'Learn Rails API',
           status: 'pending',
+          priority: 'medium',
           due_date: null,
         })
       }),
@@ -534,7 +538,7 @@ describe('Task List', () => {
       finishSave = resolve
     })
     saveTasks([
-      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
     server.use(
       http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
@@ -567,7 +571,7 @@ describe('Task List', () => {
     const user = userEvent.setup()
     const events: string[] = []
     saveTasks([
-      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
     server.use(
       http.patch('http://localhost:3000/tasks/7', async () => {
@@ -595,7 +599,7 @@ describe('Task List', () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'pending', due_date: null },
+          { id: 7, title: 'Learn Rails API', status: 'pending', priority: 'medium', due_date: null },
         ]),
       ),
       http.patch('http://localhost:3000/tasks/7', () =>
@@ -622,7 +626,7 @@ describe('Task List', () => {
   it('clears an old update error when a task is added', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
     server.use(
       http.patch('http://localhost:3000/tasks/7', () =>
@@ -651,7 +655,7 @@ describe('Task List', () => {
       failUpdate = resolve
     })
     saveTasks([
-      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
     server.use(
       http.patch('http://localhost:3000/tasks/7', async () => {
