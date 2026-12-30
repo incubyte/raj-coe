@@ -372,5 +372,15 @@ RSpec.describe "Tasks API", type: :request do
       expect(response).to have_http_status(:ok)
       expect(task.reload.assigned_to).to be_nil
     end
+
+    it "updates the task priority" do
+      patch "/tasks/#{task.id}", params: {
+        task: { priority: "high" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("priority" => "high")
+      expect(task.reload.priority).to eq("high")
+    end
   end
 end
