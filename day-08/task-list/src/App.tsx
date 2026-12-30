@@ -36,6 +36,7 @@ function errorMessage(error: Error, fallback: string) {
 function App() {
   const [newTask, setNewTask] = useState(EMPTY_TASK)
   const [overdueOnly, setOverdueOnly] = useState(false)
+  const [createError, setCreateError] = useState<string | null>(null)
   const [updateError, setUpdateError] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const {
@@ -49,8 +50,10 @@ function App() {
   })
   const createTaskMutation = useMutation({
     mutationFn: createTask,
+    onMutate: () => setCreateError(null),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
-    onError: (_error, unsavedTask) => {
+    onError: (error, unsavedTask) => {
+      setCreateError(errorMessage(error, 'Could not save task.'))
       setNewTask((current) =>
         isUntouched(current) ? unsavedTask : current,
       )
@@ -113,11 +116,7 @@ function App() {
         onAddTask={addTask}
       />
 
-      {createTaskMutation.isError && (
-        <p role="alert">
-          {errorMessage(createTaskMutation.error, 'Could not save task.')}
-        </p>
-      )}
+      {createError && <p role="alert">{createError}</p>}
 
       {updateError && <p role="alert">{updateError}</p>}
 
