@@ -25,6 +25,7 @@ There is no new application in this folder. The code lives in the existing apps:
 - `priority` column with `low`, `medium` and `high`, defaulting to `medium`.
 - Priority accepted when creating or updating a task and returned in the JSON.
 - `422` response for an unknown priority.
+- Tasks listed high priority first, then medium, then low. The overdue list uses the same order.
 
 ### React app
 
@@ -42,6 +43,7 @@ There is no new application in this folder. The code lives in the existing apps:
 
 - **Rails validates priorities.** React only offers the three valid values, but the API does not rely on that.
 - **No new endpoint.** Priority is a field on a task, so the existing create and update endpoints handle it.
+- **Rails decides the order.** React shows tasks in the order the API returns them. Tasks with the same priority stay oldest first.
 - **Only the changed field is sent.** Changing a priority cannot overwrite a status changed at the same time.
 - **One `PrioritySelect` component.** The form and the task list share it, so the options are written once.
 - **Changes appear before they are saved.** If the save fails, the saved priority comes back with a message.
@@ -67,10 +69,10 @@ Not every review comment was right. One said no test would notice if changing on
 
 | App | Tools | Tests |
 |---|---|---|
-| Rails | RSpec, RuboCop | 58 |
+| Rails | RSpec, RuboCop | 62 |
 | React | Vitest, React Testing Library, MSW, ESLint | 42 |
 
-Creating a task and changing its priority were also checked in Chrome against the real Rails API.
+Creating a task, changing its priority and the order of the list were also checked in Chrome against the real Rails API.
 
 ## DORA metrics from my pull requests
 
