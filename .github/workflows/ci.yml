@@ -30,3 +30,33 @@ jobs:
 
       - name: Run RuboCop
         run: bundle exec rubocop
+
+  react:
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: day-08/task-list
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: day-08/task-list/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm run test:run
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Check types and build
+        run: npm run build
