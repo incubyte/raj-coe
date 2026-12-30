@@ -64,7 +64,14 @@ function App() {
     scope: { id: 'updateTask' },
     mutationFn: updateTask,
     onMutate: () => setUpdateError(null),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+    onSuccess: (savedTask) => {
+      queryClient.setQueriesData<Task[]>({ queryKey: ['tasks'] }, (cachedTasks) =>
+        cachedTasks?.map((task) =>
+          task.id === savedTask.id ? savedTask : task,
+        ),
+      )
+      return queryClient.invalidateQueries({ queryKey: ['tasks'] })
+    },
     onError: (error) =>
       setUpdateError(errorMessage(error, 'Could not update task.')),
   })
