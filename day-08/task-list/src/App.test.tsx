@@ -3,6 +3,7 @@ import {
   screen,
   waitFor,
   waitForElementToBeRemoved,
+  within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
@@ -49,6 +50,7 @@ describe('Task List', () => {
             title: 'Learn Rails API',
             description: null,
             status: 'pending',
+            priority: 'medium',
             due_date: null,
             assigned_to: null,
             created_at: '2026-12-29T09:00:00.000Z',
@@ -74,6 +76,7 @@ describe('Task List', () => {
             id: 1,
             title: 'Learn Rails API',
             status: 'pending',
+            priority: 'medium',
             due_date: '2026-12-31',
           },
         ]),
@@ -85,7 +88,7 @@ describe('Task List', () => {
     expect(await screen.findByText('Due 31 Dec 2026')).toBeInTheDocument()
   })
 
-  it('displays only the title of a task without a due date', async () => {
+  it('displays no due date for a task without one', async () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
@@ -93,6 +96,7 @@ describe('Task List', () => {
             id: 1,
             title: 'Learn Rails API',
             status: 'pending',
+            priority: 'medium',
             due_date: null,
           },
         ]),
@@ -101,9 +105,8 @@ describe('Task List', () => {
 
     renderApp()
 
-    expect(await screen.findByRole('listitem')).toHaveTextContent(
-      /^Learn Rails API$/,
-    )
+    expect(await screen.findByText('Learn Rails API')).toBeInTheDocument()
+    expect(screen.queryByText(/^Due \d/)).not.toBeInTheDocument()
   })
 
   it('displays an error message when the tasks cannot be loaded', async () => {
@@ -126,7 +129,7 @@ describe('Task List', () => {
   it('keeps showing the tasks and displays an error when a refresh fails', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 1, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
 
     renderApp()
@@ -156,8 +159,8 @@ describe('Task List', () => {
   it('shows only overdue tasks when the overdue filter is ticked', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
-      { id: 2, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 1, title: 'Pay rent', status: 'pending', priority: 'medium', due_date: '2026-12-01' },
+      { id: 2, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
 
     renderApp()
@@ -173,7 +176,7 @@ describe('Task List', () => {
   it('displays a message when no tasks are overdue', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 1, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
 
     renderApp()
@@ -186,8 +189,8 @@ describe('Task List', () => {
   it('shows every task again when the overdue filter is unticked', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
-      { id: 2, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 1, title: 'Pay rent', status: 'pending', priority: 'medium', due_date: '2026-12-01' },
+      { id: 2, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
 
     renderApp()
@@ -206,8 +209,8 @@ describe('Task List', () => {
   it('removes a completed task from the overdue list', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 1, title: 'Pay rent', status: 'pending', due_date: '2026-12-01' },
-      { id: 2, title: 'Book dentist', status: 'pending', due_date: '2026-12-02' },
+      { id: 1, title: 'Pay rent', status: 'pending', priority: 'medium', due_date: '2026-12-01' },
+      { id: 2, title: 'Book dentist', status: 'pending', priority: 'medium', due_date: '2026-12-02' },
     ])
 
     renderApp()
@@ -261,6 +264,43 @@ describe('Task List', () => {
     expect(screen.getByLabelText('Due date')).toHaveValue('')
   })
 
+  it('offers low, medium and high priorities for a new task, starting at medium', () => {
+    renderApp()
+
+    const priority = screen.getByLabelText('Priority')
+
+    expect(priority).toHaveDisplayValue('Medium')
+    expect(
+      within(priority)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Low', 'Medium', 'High'])
+  })
+
+  it('saves a new task with the chosen priority and returns the form to medium', async () => {
+    const user = userEvent.setup()
+    const savedRequests: unknown[] = []
+    server.use(
+      http.post('http://localhost:3000/tasks', async ({ request }) => {
+        savedRequests.push(await request.json())
+        return HttpResponse.json({}, { status: 201 })
+      }),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.selectOptions(screen.getByLabelText('Priority'), 'High')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    await waitFor(() =>
+      expect(savedRequests).toEqual([
+        { task: { title: 'Learn React', priority: 'high' } },
+      ]),
+    )
+    expect(screen.getByLabelText('Priority')).toHaveDisplayValue('Medium')
+  })
+
   it('saves a new task to the API', async () => {
     const user = userEvent.setup()
     const savedRequests: unknown[] = []
@@ -268,7 +308,7 @@ describe('Task List', () => {
       http.post('http://localhost:3000/tasks', async ({ request }) => {
         savedRequests.push(await request.json())
         return HttpResponse.json(
-          { id: 1, title: 'Learn React', status: 'pending', due_date: null },
+          { id: 1, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
           { status: 201 },
         )
       }),
@@ -280,7 +320,9 @@ describe('Task List', () => {
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
     await waitFor(() =>
-      expect(savedRequests).toEqual([{ task: { title: 'Learn React' } }]),
+      expect(savedRequests).toEqual([
+        { task: { title: 'Learn React', priority: 'medium' } },
+      ]),
     )
   })
 
@@ -381,6 +423,88 @@ describe('Task List', () => {
     expect(screen.getByLabelText('Due date')).toHaveValue('2026-12-31')
   })
 
+  it('keeps the chosen priority when a task could not be saved', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.post('http://localhost:3000/tasks', () =>
+        HttpResponse.json({ errors: ['Title is too long'] }, { status: 422 }),
+      ),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.selectOptions(screen.getByLabelText('Priority'), 'High')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByLabelText('Priority')).toHaveDisplayValue('High')
+  })
+
+  it('keeps a newer priority when an earlier task could not be saved', async () => {
+    const user = userEvent.setup()
+    let failSave = () => {}
+    const saveFailed = new Promise<void>((resolve) => {
+      failSave = resolve
+    })
+    server.use(
+      http.post('http://localhost:3000/tasks', async () => {
+        await saveFailed
+        return HttpResponse.json(
+          { errors: ['Title is too long'] },
+          { status: 422 },
+        )
+      }),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.selectOptions(screen.getByLabelText('Priority'), 'High')
+    failSave()
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByLabelText('New task')).toHaveValue('')
+    expect(screen.getByLabelText('Priority')).toHaveDisplayValue('High')
+  })
+
+  it('explains why a task could not be saved even when another is added before it fails', async () => {
+    const user = userEvent.setup()
+    let failSave = () => {}
+    const saveFailed = new Promise<void>((resolve) => {
+      failSave = resolve
+    })
+    server.use(
+      http.post(
+        'http://localhost:3000/tasks',
+        async () => {
+          await saveFailed
+          return HttpResponse.json(
+            { errors: ["Title can't be blank"] },
+            { status: 422 },
+          )
+        },
+        { once: true },
+      ),
+    )
+
+    renderApp()
+
+    await user.type(screen.getByLabelText('New task'), 'Learn React')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.type(screen.getByLabelText('New task'), 'Pay rent')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(await screen.findByText('Pay rent')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('New task'), 'Buy milk')
+    failSave()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not save "Learn React": Title can\'t be blank',
+    )
+    expect(screen.getByLabelText('New task')).toHaveValue('Buy milk')
+  })
+
   it('displays a clear message when the API cannot be reached while saving', async () => {
     const user = userEvent.setup()
     server.use(
@@ -393,7 +517,7 @@ describe('Task List', () => {
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Could not save task.',
+      'Could not save "Learn React".',
     )
   })
 
@@ -422,7 +546,7 @@ describe('Task List', () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'pending', due_date: null },
+          { id: 7, title: 'Learn Rails API', status: 'pending', priority: 'medium', due_date: null },
         ]),
       ),
       http.patch(
@@ -433,6 +557,7 @@ describe('Task List', () => {
             id: 7,
             title: 'Learn Rails API',
             status: 'done',
+            priority: 'medium',
             due_date: null,
           })
         },
@@ -458,7 +583,7 @@ describe('Task List', () => {
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'done', due_date: null },
+          { id: 7, title: 'Learn Rails API', status: 'done', priority: 'medium', due_date: null },
         ]),
       ),
       http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
@@ -467,6 +592,7 @@ describe('Task List', () => {
           id: 7,
           title: 'Learn Rails API',
           status: 'pending',
+          priority: 'medium',
           due_date: null,
         })
       }),
@@ -494,7 +620,7 @@ describe('Task List', () => {
       finishSave = resolve
     })
     saveTasks([
-      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
     server.use(
       http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
@@ -527,7 +653,7 @@ describe('Task List', () => {
     const user = userEvent.setup()
     const events: string[] = []
     saveTasks([
-      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
     server.use(
       http.patch('http://localhost:3000/tasks/7', async () => {
@@ -550,12 +676,79 @@ describe('Task List', () => {
     expect(events).toEqual(['started', 'finished', 'started', 'finished'])
   })
 
+  it('displays the priority of each task', async () => {
+    saveTasks([
+      { id: 1, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+      { id: 2, title: 'Pay rent', status: 'pending', priority: 'high', due_date: null },
+    ])
+
+    renderApp()
+
+    expect(
+      await screen.findByLabelText('Priority for Learn React'),
+    ).toHaveDisplayValue('Low')
+    expect(screen.getByLabelText('Priority for Pay rent')).toHaveDisplayValue(
+      'High',
+    )
+  })
+
+  it('saves a changed priority without changing the rest of the task', async () => {
+    const user = userEvent.setup()
+    const savedRequests: unknown[] = []
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'done', priority: 'low', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', async ({ request }) => {
+        savedRequests.push(await request.clone().json())
+      }),
+    )
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    await user.selectOptions(priority, 'High')
+
+    expect(priority).toHaveDisplayValue('High')
+    await waitFor(() =>
+      expect(savedRequests).toEqual([{ task: { priority: 'high' } }]),
+    )
+    expect(screen.getByRole('checkbox', { name: 'Learn React' })).toBeChecked()
+  })
+
+  it('keeps showing a changed priority when the task is completed before it is saved', async () => {
+    const user = userEvent.setup()
+    let finishSave = () => {}
+    const saveFinished = new Promise<void>((resolve) => {
+      finishSave = resolve
+    })
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', async () => {
+        await saveFinished
+      }),
+    )
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    const checkbox = screen.getByRole('checkbox', { name: 'Learn React' })
+    await user.selectOptions(priority, 'High')
+    await user.click(checkbox)
+
+    expect(checkbox).toBeChecked()
+    expect(priority).toHaveDisplayValue('High')
+    finishSave()
+  })
+
   it('displays an error message when a task cannot be updated', async () => {
     const user = userEvent.setup()
     server.use(
       http.get('http://localhost:3000/tasks', () =>
         HttpResponse.json([
-          { id: 7, title: 'Learn Rails API', status: 'pending', due_date: null },
+          { id: 7, title: 'Learn Rails API', status: 'pending', priority: 'medium', due_date: null },
         ]),
       ),
       http.patch('http://localhost:3000/tasks/7', () =>
@@ -579,10 +772,96 @@ describe('Task List', () => {
     expect(checkbox).not.toBeChecked()
   })
 
+  it('explains why a priority could not be changed and shows the saved one', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+    ])
+    server.use(
+      http.patch('http://localhost:3000/tasks/7', () =>
+        HttpResponse.json(
+          { errors: ['Priority is not included in the list'] },
+          { status: 422 },
+        ),
+      ),
+    )
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    await user.selectOptions(priority, 'High')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Priority is not included in the list',
+    )
+    expect(priority).toHaveDisplayValue('Low')
+  })
+
+  it('explains a failed priority change even when another task is updated before it fails', async () => {
+    const user = userEvent.setup()
+    let listRequests = 0
+    let failUpdate = () => {}
+    const updateFailed = new Promise<void>((resolve) => {
+      failUpdate = resolve
+    })
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+      { id: 8, title: 'Pay rent', status: 'pending', priority: 'low', due_date: null },
+    ])
+    server.use(
+      http.get('http://localhost:3000/tasks', () => {
+        listRequests += 1
+      }),
+      http.patch('http://localhost:3000/tasks/7', async () => {
+        await updateFailed
+        return HttpResponse.json(
+          { errors: ['Priority is not included in the list'] },
+          { status: 422 },
+        )
+      }),
+    )
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    await user.selectOptions(priority, 'High')
+    await user.click(screen.getByRole('checkbox', { name: 'Pay rent' }))
+    failUpdate()
+
+    await waitFor(() => expect(listRequests).toBe(2))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Priority is not included in the list',
+    )
+    expect(priority).toHaveDisplayValue('Low')
+    expect(screen.getByRole('checkbox', { name: 'Pay rent' })).toBeChecked()
+  })
+
+  it('keeps showing a saved priority when the tasks cannot be refreshed', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+    ])
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    )
+    await user.selectOptions(priority, 'High')
+
+    expect(
+      await screen.findByText('Could not refresh tasks.'),
+    ).toBeInTheDocument()
+    expect(priority).toHaveDisplayValue('High')
+  })
+
   it('clears an old update error when a task is added', async () => {
     const user = userEvent.setup()
     saveTasks([
-      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
     server.use(
       http.patch('http://localhost:3000/tasks/7', () =>
@@ -611,7 +890,7 @@ describe('Task List', () => {
       failUpdate = resolve
     })
     saveTasks([
-      { id: 7, title: 'Learn React', status: 'pending', due_date: null },
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'medium', due_date: null },
     ])
     server.use(
       http.patch('http://localhost:3000/tasks/7', async () => {

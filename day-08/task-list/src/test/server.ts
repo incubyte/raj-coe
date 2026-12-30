@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw/http'
 import { setupServer } from 'msw/node'
-import type { Task } from '../api/tasks'
+import type { Task, TaskPriority } from '../api/tasks'
 
 const TODAY = '2026-12-29'
 
@@ -39,7 +39,10 @@ export const server = setupServer(
     )
   }),
 
-  http.post<never, { task: { title: string; due_date?: string } }>(
+  http.post<
+    never,
+    { task: { title: string; due_date?: string; priority: TaskPriority } }
+  >(
     'http://localhost:3000/tasks',
     async ({ request }) => {
       if (!isJson(request)) {
@@ -52,6 +55,7 @@ export const server = setupServer(
         title: task.title,
         status: 'pending',
         due_date: task.due_date ?? null,
+        priority: task.priority,
       }
       savedTasks = [...savedTasks, savedTask]
 
@@ -59,7 +63,7 @@ export const server = setupServer(
     },
   ),
 
-  http.patch<{ id: string }, { task: Pick<Task, 'status'> }>(
+  http.patch<{ id: string }, { task: Partial<Pick<Task, 'status' | 'priority'>> }>(
     'http://localhost:3000/tasks/:id',
     async ({ params, request }) => {
       if (!isJson(request)) {

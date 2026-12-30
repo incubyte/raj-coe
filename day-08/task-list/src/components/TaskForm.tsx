@@ -1,16 +1,23 @@
+import type { TaskPriority } from '../api/tasks'
+import PrioritySelect from './PrioritySelect'
+
 type TaskFormProps = {
   task: string
   dueDate: string
+  priority: TaskPriority
   onTaskChange: (value: string) => void
   onDueDateChange: (value: string) => void
+  onPriorityChange: (value: TaskPriority) => void
   onAddTask: (event: React.FormEvent<HTMLFormElement>) => void
 }
 
 function TaskForm({
   task,
   dueDate,
+  priority,
   onTaskChange,
   onDueDateChange,
+  onPriorityChange,
   onAddTask,
 }: TaskFormProps) {
   return (
@@ -31,6 +38,14 @@ function TaskForm({
         type="date"
         value={dueDate}
         onChange={(event) => onDueDateChange(event.target.value)}
+      />
+
+      <label htmlFor="priority">Priority</label>
+
+      <PrioritySelect
+        id="priority"
+        value={priority}
+        onChange={onPriorityChange}
       />
 
       <button type="submit">Add</button>

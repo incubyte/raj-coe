@@ -83,6 +83,15 @@ RSpec.describe "Tasks API", type: :request do
         )
       end
     end
+
+    it "creates a task with a priority" do
+      post "/tasks", params: {
+        task: task_attributes.merge(priority: "high")
+      }
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("priority" => "high")
+    end
   end
 
   describe "GET /tasks" do
@@ -120,6 +129,48 @@ RSpec.describe "Tasks API", type: :request do
 
       expect(response.parsed_body.pluck("title", "due_date"))
         .to contain_exactly([ "Learn Rails API", nil ], [ "Pay rent", "2026-12-31" ])
+    end
+
+    it "includes the priority of each task" do
+      Task.create!(title: "Urgent task", priority: "high")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title", "priority"))
+        .to contain_exactly(
+          [ "Learn Rails API", "medium" ],
+          [ "Urgent task", "high" ]
+        )
+    end
+
+    it "lists high priority tasks first, then medium, then low" do
+      Task.create!(title: "Low task", priority: "low")
+      Task.create!(title: "High task", priority: "high")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title"))
+        .to eq([ "High task", "Learn Rails API", "Low task" ])
+    end
+
+    it "lists tasks with the same priority oldest first" do
+      Task.create!(title: "Second medium task")
+      Task.create!(title: "Third medium task")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title"))
+        .to eq([ "Learn Rails API", "Second medium task", "Third medium task" ])
+    end
+
+    it "lists tasks without a priority last" do
+      Task.create!(title: "No priority").update_column(:priority, nil)
+      Task.create!(title: "Low task", priority: "low")
+
+      get "/tasks"
+
+      expect(response.parsed_body.pluck("title"))
+        .to eq([ "Learn Rails API", "Low task", "No priority" ])
     end
   end
 
@@ -164,6 +215,16 @@ RSpec.describe "Tasks API", type: :request do
       get "/tasks", params: { overdue: true }
 
       expect(listed_titles).to be_empty
+    end
+
+    it "lists high priority tasks first, then medium, then low" do
+      Task.create!(title: "Low task", due_date: "2026-12-28", priority: "low")
+      Task.create!(title: "Medium task", due_date: "2026-12-28", priority: "medium")
+      Task.create!(title: "High task", due_date: "2026-12-28", priority: "high")
+
+      get "/tasks", params: { overdue: true }
+
+      expect(listed_titles).to eq([ "High task", "Medium task", "Low task" ])
     end
 
     it "leaves out tasks without a due date" do
@@ -362,6 +423,29 @@ RSpec.describe "Tasks API", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(task.reload.assigned_to).to be_nil
+    end
+
+    it "updates the task priority" do
+      patch "/tasks/#{task.id}", params: {
+        task: { priority: "high" }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("priority" => "high")
+      expect(task.reload.priority).to eq("high")
+    end
+
+    context "with an unknown priority" do
+      it "returns an unprocessable content response" do
+        patch "/tasks/#{task.id}", params: {
+          task: { priority: "urgent" }
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq(
+          "errors" => [ "Priority is not included in the list" ]
+        )
+      end
     end
   end
 end

@@ -9,19 +9,41 @@ import {
   ApiError,
   createTask,
   fetchTasks,
-  updateTaskStatus,
+  updateTask,
+  type NewTask,
   type Task,
-  type TaskStatusUpdate,
+  type TaskPriority,
+  type TaskUpdate,
 } from './api/tasks'
 import TaskForm from './components/TaskForm'
 import TaskList from './components/TaskList'
 import './App.css'
 
-const EMPTY_TASK = { title: '', dueDate: '' }
+const EMPTY_TASK: NewTask = { title: '', dueDate: '', priority: 'medium' }
+
+function isUntouched({ title, dueDate, priority }: NewTask) {
+  return (
+    title === EMPTY_TASK.title &&
+    dueDate === EMPTY_TASK.dueDate &&
+    priority === EMPTY_TASK.priority
+  )
+}
+
+function saveErrorMessage(error: Error, title: string) {
+  return error instanceof ApiError
+    ? `Could not save "${title}": ${error.message}`
+    : `Could not save "${title}".`
+}
+
+function updateErrorMessage(error: Error) {
+  return error instanceof ApiError ? error.message : 'Could not update task.'
+}
 
 function App() {
   const [newTask, setNewTask] = useState(EMPTY_TASK)
   const [overdueOnly, setOverdueOnly] = useState(false)
+  const [createError, setCreateError] = useState<string | null>(null)
+  const [updateError, setUpdateError] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const {
     data: tasks = [],
@@ -34,28 +56,40 @@ function App() {
   })
   const createTaskMutation = useMutation({
     mutationFn: createTask,
+    onMutate: () => setCreateError(null),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
-    onError: (_error, unsavedTask) => {
+    onError: (error, unsavedTask) => {
+      setCreateError(saveErrorMessage(error, unsavedTask.title))
       setNewTask((current) =>
-        current.title === '' && current.dueDate === '' ? unsavedTask : current,
+        isUntouched(current) ? unsavedTask : current,
       )
     },
   })
-  const updateTaskStatusMutation = useMutation({
-    mutationKey: ['updateTaskStatus'],
-    scope: { id: 'updateTaskStatus' },
-    mutationFn: updateTaskStatus,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+  const updateTaskMutation = useMutation({
+    mutationKey: ['updateTask'],
+    scope: { id: 'updateTask' },
+    mutationFn: updateTask,
+    onMutate: () => setUpdateError(null),
+    onSuccess: (savedTask) => {
+      queryClient.setQueriesData<Task[]>({ queryKey: ['tasks'] }, (cachedTasks) =>
+        cachedTasks?.map((task) =>
+          task.id === savedTask.id ? savedTask : task,
+        ),
+      )
+      return queryClient.invalidateQueries({ queryKey: ['tasks'] })
+    },
+    onError: (error) => setUpdateError(updateErrorMessage(error)),
   })
 
   const pendingUpdates = useMutationState({
-    filters: { mutationKey: ['updateTaskStatus'], status: 'pending' },
-    select: (mutation) => mutation.state.variables as TaskStatusUpdate,
+    filters: { mutationKey: ['updateTask'], status: 'pending' },
+    select: (mutation) => mutation.state.variables as TaskUpdate,
   })
-  const displayedTasks = tasks.map((task) => ({
-    ...task,
-    ...pendingUpdates.findLast((update) => update.id === task.id),
-  }))
+  const displayedTasks = tasks.map((task) =>
+    pendingUpdates
+      .filter((update) => update.id === task.id)
+      .reduce<Task>((current, update) => ({ ...current, ...update }), task),
+  )
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -64,19 +98,20 @@ function App() {
       return
     }
 
-    if (updateTaskStatusMutation.isError) {
-      updateTaskStatusMutation.reset()
-    }
-
+    setUpdateError(null)
     createTaskMutation.mutate(newTask)
     setNewTask(EMPTY_TASK)
   }
 
   function toggleTask(task: Task) {
-    updateTaskStatusMutation.mutate({
+    updateTaskMutation.mutate({
       id: task.id,
       status: task.status === 'done' ? 'pending' : 'done',
     })
+  }
+
+  function changePriority(task: Task, priority: TaskPriority) {
+    updateTaskMutation.mutate({ id: task.id, priority })
   }
 
   return (
@@ -86,22 +121,16 @@ function App() {
       <TaskForm
         task={newTask.title}
         dueDate={newTask.dueDate}
+        priority={newTask.priority}
         onTaskChange={(title) => setNewTask({ ...newTask, title })}
         onDueDateChange={(dueDate) => setNewTask({ ...newTask, dueDate })}
+        onPriorityChange={(priority) => setNewTask({ ...newTask, priority })}
         onAddTask={addTask}
       />
 
-      {createTaskMutation.isError && (
-        <p role="alert">
-          {createTaskMutation.error instanceof ApiError
-            ? createTaskMutation.error.message
-            : 'Could not save task.'}
-        </p>
-      )}
+      {createError && <p role="alert">{createError}</p>}
 
-      {updateTaskStatusMutation.isError && (
-        <p role="alert">Could not update task.</p>
-      )}
+      {updateError && <p role="alert">{updateError}</p>}
 
       {isRefetchError && <p role="alert">Could not refresh tasks.</p>}
 
@@ -123,6 +152,7 @@ function App() {
           tasks={displayedTasks}
           emptyMessage={overdueOnly ? 'No overdue tasks.' : 'No tasks yet.'}
           onToggleTask={toggleTask}
+          onPriorityChange={changePriority}
         />
       )}
     </main>

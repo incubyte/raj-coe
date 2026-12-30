@@ -2,8 +2,10 @@
 
 class Task < ApplicationRecord
   enum :status, { pending: "pending", in_progress: "in_progress", done: "done" }, validate: true
+  enum :priority, { low: "low", medium: "medium", high: "high" }, validate: true
 
   scope :overdue, -> { where(due_date: ...Date.current).where.not(status: :done) }
+  scope :by_priority, -> { in_order_of(:priority, %w[high medium low], filter: false).order(:id) }
 
   normalizes :assigned_to, with: ->(value) { value.to_s.strip.downcase.presence }
 
