@@ -836,6 +836,28 @@ describe('Task List', () => {
     expect(screen.getByRole('checkbox', { name: 'Pay rent' })).toBeChecked()
   })
 
+  it('keeps showing a saved priority when the tasks cannot be refreshed', async () => {
+    const user = userEvent.setup()
+    saveTasks([
+      { id: 7, title: 'Learn React', status: 'pending', priority: 'low', due_date: null },
+    ])
+
+    renderApp()
+
+    const priority = await screen.findByLabelText('Priority for Learn React')
+    server.use(
+      http.get('http://localhost:3000/tasks', () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    )
+    await user.selectOptions(priority, 'High')
+
+    expect(
+      await screen.findByText('Could not refresh tasks.'),
+    ).toBeInTheDocument()
+    expect(priority).toHaveDisplayValue('High')
+  })
+
   it('clears an old update error when a task is added', async () => {
     const user = userEvent.setup()
     saveTasks([
